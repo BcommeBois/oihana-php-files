@@ -92,7 +92,7 @@ Si la sortie correspond, l'autoload `composer.autoload.files` fonctionne et la l
 
 ### Lancer la suite de tests (mode dev uniquement)
 
-`oihana/php-files` est couvert par [PHPUnit 12](https://phpunit.de/). Toute la suite se lance via le script Composer :
+`oihana/php-files` est couvert par [PHPUnit 13](https://phpunit.de/). Toute la suite se lance via le script Composer :
 
 ```bash
 composer run-script test

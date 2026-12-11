@@ -70,6 +70,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed
 
+- **PHPUnit 13** for the tests (`^13.5`, 13.5.2 today), from 12.5. `phpunit.xml` follows the 13.5
+  schema, and `cacheResult` becomes `recordTestRunHistory`, the name PHPUnit 13 deprecates the
+  former for. The 1302 tests pass, without a warning; the wiki says PHPUnit 13.
 - `Options::getOptions()` writes a string value between single quotes, `--title 'Café'`, where it
   wrote it between double quotes with `json_encode()`, `--title "Caf\u00e9"`. Inside double quotes
   the shell still expands `$` and runs what stands between backquotes: a value such as

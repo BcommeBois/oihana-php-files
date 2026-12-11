@@ -92,7 +92,7 @@ If the output matches, the `composer.autoload.files` autoload is working and the
 
 ### Run the test suite (dev install only)
 
-`oihana/php-files` is covered by [PHPUnit 12](https://phpunit.de/). The whole suite runs through the Composer script:
+`oihana/php-files` is covered by [PHPUnit 13](https://phpunit.de/). The whole suite runs through the Composer script:
 
 ```bash
 composer run-script test

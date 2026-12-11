@@ -16,7 +16,7 @@ Cinq principes traversent l'ensemble de la librairie — et plus largement l'éc
 
 3. **Validation explicite via assertions.** Les fonctions `assertFile`, `assertDirectory`, `assertWritableDirectory`, `assertPhar`, `assertTar` lèvent des exceptions typées (`FileException`, `DirectoryException`) avec des messages parlants. Au lieu d'enchaîner `if ( !is_file($path) ) throw ...`, on écrit `assertFile($path)` une fois et on garantit l'état du système.
 
-4. **Tests unitaires complets.** Tout le code est couvert par PHPUnit 12, avec un usage important de `mikey179/vfsstream` pour simuler le système de fichiers sans toucher au disque. Cela rend la librairie **fiable** et **utilisable comme dépendance dans tes propres tests**.
+4. **Tests unitaires complets.** Tout le code est couvert par PHPUnit 13, avec un usage important de `mikey179/vfsstream` pour simuler le système de fichiers sans toucher au disque. Cela rend la librairie **fiable** et **utilisable comme dépendance dans tes propres tests**.
 
 5. ***Cross-platform* par défaut.** La normalisation des chemins gère Unix, Windows, URL et `phar://`. Les helpers `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot` permettent d'écrire du code portable sans recourir à des `DIRECTORY_SEPARATOR` partout.
 

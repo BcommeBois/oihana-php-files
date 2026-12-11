@@ -16,7 +16,7 @@ Five principles run through the whole library — and more broadly through the `
 
 3. **Explicit validation through assertions.** The functions `assertFile`, `assertDirectory`, `assertWritableDirectory`, `assertPhar`, `assertTar` throw typed exceptions (`FileException`, `DirectoryException`) with descriptive messages. Instead of chaining `if ( !is_file($path) ) throw ...`, you write `assertFile($path)` once and the filesystem state is guaranteed downstream.
 
-4. **Comprehensive unit tests.** All code is covered by PHPUnit 12, with extensive use of `mikey179/vfsstream` to simulate the filesystem without touching the disk. The library is **reliable** and **usable as a dependency in your own tests**.
+4. **Comprehensive unit tests.** All code is covered by PHPUnit 13, with extensive use of `mikey179/vfsstream` to simulate the filesystem without touching the disk. The library is **reliable** and **usable as a dependency in your own tests**.
 
 5. ***Cross-platform* by default.** Path normalisation handles Unix, Windows, URL and `phar://`. Helpers `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot` let you write portable code without sprinkling `DIRECTORY_SEPARATOR` everywhere.
 
