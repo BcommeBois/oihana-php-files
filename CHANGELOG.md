@@ -11,6 +11,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `toml\escapeTomlString()` — escapes a value for a TOML basic string: `\` and `"`, the control
   characters with a shorthand, and `\uXXXX` for the others and DEL. A test reads the result back
   with the TOML parser.
+- `toml\removeTomlValue()` — removes a key from a TOML document **inside one table only**, as
+  `setTomlValue()` writes one: the whole value goes, whatever its type and however many lines it
+  spans (an array over several lines, a multi-line string, an inline table), and nothing else
+  moves. A key that is not there leaves the document as it is; a comment above the key stays.
+- `toml\tomlValueEnd()` — the line where a TOML value ends: brackets and braces counted outside
+  strings, `#` ending a line, multi-line strings followed to their close. `removeTomlValue()` uses
+  it to remove a whole value, and to step over the others, so a line inside one that reads as a
+  header (`[client]` in a multi-line string) is not taken for one.
 - `toml\setTomlValue()` — writes a string value into a TOML document **inside one table only**,
   editing the text rather than decoding and re-encoding it: the alignment, the trailing comment and
   the line endings stay. The same key name recurs across tables (`host`, `pass`), and a replacement

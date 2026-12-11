@@ -88,7 +88,7 @@ For full details (options, enums, exception handling, contracts), see the table 
 
 ### TOML — [`toml/`](toml/)
 
-- [Overview](toml/README.md) — `resolveTomlConfig`: load a TOML config, deep-merge it with defaults, optional init callback; `setTomlValue` and `escapeTomlString`: write a value into a document without touching the rest.
+- [Overview](toml/README.md) — `resolveTomlConfig`: load a TOML config, deep-merge it with defaults, optional init callback; `setTomlValue` and `escapeTomlString`: write a value into a document without touching the rest; `removeTomlValue` and `tomlValueEnd`: remove a key, whatever its value, the same way.
 
 ### Options — [`options/`](options/)
 

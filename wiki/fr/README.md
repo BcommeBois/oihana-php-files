@@ -88,7 +88,7 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 
 ### TOML — [`toml/`](toml/)
 
-- [Vue d'ensemble](toml/README.md) — `resolveTomlConfig` : chargement d'une config TOML, fusion profonde avec valeurs par défaut, callback d'initialisation ; `setTomlValue` et `escapeTomlString` : écrire une valeur dans un document sans toucher au reste.
+- [Vue d'ensemble](toml/README.md) — `resolveTomlConfig` : chargement d'une config TOML, fusion profonde avec valeurs par défaut, callback d'initialisation ; `setTomlValue` et `escapeTomlString` : écrire une valeur dans un document sans toucher au reste ; `removeTomlValue` et `tomlValueEnd` : retirer une clé, quelle que soit sa valeur, de la même façon.
 
 ### Options — [`options/`](options/)
 

@@ -1,6 +1,6 @@
 # TOML — `oihana\files\toml`
 
-The **`oihana\files\toml`** module exposes a single function — [`resolveTomlConfig`](#resolvetomlconfig) — to **load a TOML file** and **merge** it with a default configuration.
+The **`oihana\files\toml`** module **loads a TOML file** and **merges** it with a default configuration — [`resolveTomlConfig`](#resolvetomlconfig) — and **edits a document as text**, without decoding it: [`escapeTomlString`](#escapetomlstring), [`setTomlValue`](#settomlvalue), [`removeTomlValue`](#removetomlvalue) and [`tomlValueEnd`](#tomlvalueend).
 
 > 💡 Relies on the [`devium/toml`](https://github.com/vanodevium/toml) dependency (TOML 1.0 compliant). See [Dependencies](../getting-started/dependencies.md#deviumtoml).
 
@@ -52,12 +52,12 @@ Full pipeline: **path resolution → assertion → decoding → merge → post-p
 
 ### Parameters
 
-| Parameter        | Type        | Effect |
-|------------------|-------------|--------|
-| `$filePath`      | `?string`   | TOML path. **If `null` or empty → only the default config is used.** |
-| `$defaultConfig` | `?array`    | Default values, merged underneath the decoded config (lower priority). |
+| Parameter        | Type        | Effect                                                                                                                                    |
+|------------------|-------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| `$filePath`      | `?string`   | TOML path. **If `null` or empty → only the default config is used.**                                                                      |
+| `$defaultConfig` | `?array`    | Default values, merged underneath the decoded config (lower priority).                                                                    |
 | `$defaultPath`   | `?string`   | Base directory to look a relative `$filePath` up in. If `null`, a relative `$filePath` is resolved against the current working directory. |
-| `$init`          | `?callable` | Post-processing applied to the final config. Signature: `fn(array): array`. |
+| `$init`          | `?callable` | Post-processing applied to the final config. Signature: `fn(array): array`.                                                               |
 
 ### Path resolution logic
 
@@ -79,11 +79,11 @@ If provided, called last with the final config. Must return an `array` — typic
 
 ### Exceptions
 
-| Exception | Case |
-|---|---|
-| `FileException` | Resolved path invalid or file missing. |
-| `DirectoryException` | `$defaultPath` provided but not a valid directory. |
-| `Devium\Toml\TomlError` | Malformed TOML content. |
+| Exception               | Case                                               |
+|-------------------------|----------------------------------------------------|
+| `FileException`         | Resolved path invalid or file missing.             |
+| `DirectoryException`    | `$defaultPath` provided but not a valid directory. |
+| `Devium\Toml\TomlError` | Malformed TOML content.                            |
 
 > ⚠ The three exceptions are **distinct** — catch them separately to differentiate error kinds.
 
@@ -236,12 +236,12 @@ setTomlValue( string $content , ?string $section , string $key , string $value )
 
 Writes a string value into a TOML document, **inside one table only**, leaving the rest of the text alone.
 
-| Parameter  | Type      | Effect |
-|------------|-----------|--------|
-| `$content` | `string`  | The TOML document. |
+| Parameter  | Type      | Effect                                                                                                                      |
+|------------|-----------|-----------------------------------------------------------------------------------------------------------------------------|
+| `$content` | `string`  | The TOML document.                                                                                                          |
 | `$section` | `?string` | The table (`database`, `app.database`), compared without regard to case. `null` for the root table, above the first header. |
-| `$key`     | `string`  | The key. |
-| `$value`   | `string`  | The raw value, written as a basic string and escaped by [`escapeTomlString`](#escapetomlstring). |
+| `$key`     | `string`  | The key.                                                                                                                    |
+| `$value`   | `string`  | The raw value, written as a basic string and escaped by [`escapeTomlString`](#escapetomlstring).                            |
 
 ### Why "one table only"
 
@@ -279,15 +279,78 @@ echo setTomlValue( $toml , 'database' , 'host' , 'db.example.com' ) ;
 
 ---
 
+## `removeTomlValue`
+
+```php
+removeTomlValue( string $content , ?string $section , string $key ) : string
+```
+
+Removes a key from a TOML document, **inside one table only**, leaving the rest of the text alone.
+
+| Parameter  | Type      | Effect                                                                                                                  |
+|------------|-----------|-------------------------------------------------------------------------------------------------------------------------|
+| `$content` | `string`  | The TOML document.                                                                                                      |
+| `$section` | `?string` | The table (`server`, `app.server`), compared without regard to case. `null` for the root table, above the first header. |
+| `$key`     | `string`  | The key, written as in the document (a bare key).                                                                       |
+
+### The whole value goes
+
+Whatever its type and however many lines it spans: a string, a number, a boolean, an inline table, an array written over several lines, a multi-line string (`"""` or `'''`). The end of the value is found by [`tomlValueEnd`](#tomlvalueend): brackets, braces and `#` inside a string do not end it, and a line of another key's value that reads as a header (`[client]` inside a multi-line string) does not change the table.
+
+### What is kept
+
+The rest of the document, as text, and its line endings. A comment on the lines **above** the key stays: what it describes cannot be told from the text. A key that is not there leaves the document as it is.
+
+```php
+use function oihana\files\toml\removeTomlValue;
+
+$toml = <<<TOML
+[server]
+domain = "example.com"
+aliases = [
+    "example.org" ,
+    "www.example.org" ,
+]
+php = "8.5"
+TOML;
+
+echo removeTomlValue( $toml , 'server' , 'aliases' ) ;
+// [server]
+// domain = "example.com"
+// php = "8.5"
+```
+
+---
+
+## `tomlValueEnd`
+
+```php
+tomlValueEnd( array $lines , int $index , int $offset ) : int
+```
+
+The index of the line where a value ends, the value beginning at `$lines[$index]`, at `$offset` (just after the `=`). Brackets and braces are counted outside strings; a `#` outside a string ends the line; a multi-line string runs until it is closed; a single-line string left open is closed at the end of its line. A value that never closes ends with the document.
+
+[`removeTomlValue`](#removetomlvalue) uses it to remove a whole value, and to step over the values it does not remove.
+
+```php
+use function oihana\files\toml\tomlValueEnd;
+
+$lines = [ 'list = [' , '    "a" ,' , ']' , 'next = 1' ] ;
+
+echo tomlValueEnd( $lines , 0 , 6 ) ; // 2
+```
+
+---
+
 ## Comparison: TOML vs alternatives
 
-| Format  | Readability | Typing | Standard | When to use here |
-|---------|-------------|--------|----------|------------------|
-| **TOML** | ⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐⭐ | Human config, deeply nested, multi-environment |
-| **PHP** | ⭐⭐ | ⭐⭐⭐ | n/a | 100% PHP config, computed expressions → [`requireAndMergeArrays`](../files/reading.md#requireandmergearrays) |
-| **JSON** | ⭐ | ⭐⭐ | ⭐⭐⭐ | Not human-friendly (no comments) |
-| **YAML** | ⭐⭐ | ⭐⭐ | ⭐⭐ | Readable but ambiguous (indentation) |
-| **`.env`** | ⭐⭐⭐ | ⭐ | ⭐⭐ | Flat env variables, no structure |
+| Format     | Readability | Typing | Standard | When to use here                                                                                             |
+|------------|-------------|--------|----------|--------------------------------------------------------------------------------------------------------------|
+| **TOML**   | ⭐⭐⭐      | ⭐⭐⭐ | ⭐⭐⭐   | Human config, deeply nested, multi-environment                                                               |
+| **PHP**    | ⭐⭐        | ⭐⭐⭐ | n/a      | 100% PHP config, computed expressions → [`requireAndMergeArrays`](../files/reading.md#requireandmergearrays) |
+| **JSON**   | ⭐          | ⭐⭐   | ⭐⭐⭐   | Not human-friendly (no comments)                                                                             |
+| **YAML**   | ⭐⭐        | ⭐⭐   | ⭐⭐     | Readable but ambiguous (indentation)                                                                         |
+| **`.env`** | ⭐⭐⭐      | ⭐     | ⭐⭐     | Flat env variables, no structure                                                                             |
 
 For `oihana/*`, the default choice is:
 - **TOML** for configs versioned in the repo (end user / deployment).
