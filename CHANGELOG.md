@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-11
+
+Helpers an application wrote for itself, taken in where every program can use them, and each held
+to the tool it stands for.
+
+- **A TOML document edited as text**: `escapeTomlString()`, `setTomlValue()`, `removeTomlValue()`
+  and `tomlValueEnd()`. A configuration copied and changed keeps its alignment, its comments and
+  its order, and a key is only ever written or removed inside its own table: the same name recurs
+  across tables, and a change that did not stop at its table overwrote unrelated credentials.
+- **A copy through two `tar`**: `tarCopyScript()`, `tarCopyOutcome()`, `tarCopyMovedLine()` and
+  `tarExcludesPath()`. What is excluded is never read, a file that moved while it was read is
+  named instead of failing the whole copy, and anything else tar said fails it, with its words.
+- **Directories**: `treePaths()`, `containsFile()`, `assertRemovableDirectory()` and
+  `makePrivateTemporaryDirectory()`, which refuses the empty path that would hand back the system
+  temporary directory itself.
+- **A checksum beside its file**, written and read as `sha256sum` does: `checksumLine()` and
+  `readChecksumLine()`.
+
+Two changes a caller can see. `unzip()` refuses a corrupt entry, which it wrote as whole, on
+libzip 1.11 as on 1.7. `Options::getOptions()` writes a string value between single quotes,
+through `formatOptionValue()`: between double quotes the shell expanded `$` and ran what stood
+between backquotes. A caller comparing the generated line with double quotes sees single quotes.
+
+MINOR rather than PATCH: the release adds fifteen functions. The quoting change ships in it rather
+than waiting for a major, as 1.6.0's refusals did: what it changes is a command line the shell
+could rewrite. It needs `escapeShellArgument()` of `oihana/php-core`, on its `main` branch, which
+this package requires as `dev-main`, as it did for 1.6.0.
+
+The tests run on PHPUnit 13.
+
 ### Added
 
 - `toml\escapeTomlString()` — escapes a value for a TOML basic string: `\` and `"`, the control
@@ -63,7 +93,6 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   hash must have the length of the algorithm's, `sha256` by default as in `fileChecksum()`; the
   binary mode of `sha256sum` (` *name`) is read too. Only a line naming this file counts, so a
   checksum file copied beside the wrong file does not vouch for it.
-
 - `options\formatOptionValue()` — writes the value of a command-line option: a string between
   single quotes by `escapeShellArgument()` of `oihana/php-core`, a number, `false` or `null` bare,
   anything else as its JSON between single quotes.
