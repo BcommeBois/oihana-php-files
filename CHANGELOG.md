@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### 🚨 BREAKING
+
+- `getImageMimeType()` lives in `oihana\files\images`, beside the other functions of its folder: it had no
+  namespace, so it was a global function, and the PHPDoc of `getMimeType()` already named it
+  `images\getImageMimeType()`. A caller imports it with `use function oihana\files\images\getImageMimeType;`.
+
 ### Added
 
 - **The copy of an image**, in `oihana\files\images`: `orientImage()` turns an image upright as its camera
@@ -15,7 +21,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   through `writeFileAtomic()`, never half written, and removes the hidden data unless asked not to. The
   image given is left untouched. Their options are in `WriteImageOption`.
 - `ext-imagick` is suggested, not required: an application that does not touch images does not install it.
-  The continuous integration installs it, so the tests of the images run.
+  The tests need it (`require-dev`, like `ext-bz2`): they never skip, a skip failing the suite. The continuous
+  integration installs it.
+- `ImageProfile` (`EXIF`, `ICC`, `IPTC`, `XMP`) and `ImageColor` (`BLACK`, `RED`, `TRANSPARENT`, `WHITE`): the
+  names Imagick expects, used by the functions of the images instead of strings.
+- Static analysis: `composer phpstan` holds `src/` at level `max` (`phpstan.neon`). The 242 errors present when it
+  was set up are frozen in `phpstan-baseline.neon` (`composer phpstan:baseline` regenerates it), so only a new
+  error fails it. The folder of the images has none: `getImageMimeType()` declares the type of its formats.
 
 ## [1.7.0] - 2026-12-11
 

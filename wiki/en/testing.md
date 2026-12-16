@@ -13,7 +13,12 @@ The suite lives in [`tests/`](../../tests) and runs with:
 ```shell
 composer test                                        # = ./vendor/bin/phpunit
 ./vendor/bin/phpunit --filter MakeAbsoluteTest       # a single case
+composer phpstan                                     # static analysis, level max, on src/
 ```
+
+The static analysis (`phpstan.neon`) holds `src/` at level `max`. The errors present when it was set up (1.8.0) are
+frozen in `phpstan-baseline.neon`: the command stays green, and only a **new** error makes it fail. A frozen error
+that is fixed leaves the list through `composer phpstan:baseline`.
 
 Configuration: [phpunit.xml](../../phpunit.xml). Key points:
 

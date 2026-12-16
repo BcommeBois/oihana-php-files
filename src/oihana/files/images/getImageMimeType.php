@@ -1,5 +1,10 @@
 <?php
 
+namespace oihana\files\images ;
+
+use InvalidArgumentException;
+
+use oihana\enums\Char;
 use oihana\files\enums\ImageFormat;
 use oihana\files\enums\ImageMimeType;
 use oihana\files\exceptions\FileException;
@@ -23,7 +28,7 @@ use function oihana\files\getMimeType;
  * @param string $file Absolute path to the file to check.
  * @param string|null $format Optional desired format (file extension without dot),
  * e.g., "jpg", "png", "webp".
- * @param array $allowedFormats Optional whitelist mapping file extensions to MIME types.
+ * @param array<string, string> $allowedFormats Optional whitelist mapping file extensions to MIME types.
  * Defaults to common image formats:
  * ```php
  * [
@@ -44,13 +49,15 @@ use function oihana\files\getMimeType;
  *
  * @example
  * ```php
+ * use function oihana\files\images\getImageMimeType ;
+ *
  * $mime = getImageMimeType('/path/to/image.png'); // returns 'image/png'
  * $mime = getImageMimeType('/path/to/image.jpg', 'jpg'); // returns 'image/jpeg'
  * ```
  *
  * @author  Marc Alcaraz (ekameleon)
  * @since   1.0.0
- * @package oihana\files\path
+ * @package oihana\files\images
  */
 function getImageMimeType
 (
@@ -72,7 +79,7 @@ function getImageMimeType
 
     $format = $format !== null ? strtolower(trim($format)) : null;
 
-    $realMime = getMimeType( $file ) ?? '' ;
+    $realMime = getMimeType( $file ) ?? Char::EMPTY ;
 
     if ( $format && isset( $allowedFormats[ $format ] ) )
     {

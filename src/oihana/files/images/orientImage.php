@@ -6,6 +6,8 @@ use Imagick ;
 use ImagickException ;
 use ImagickPixel ;
 
+use oihana\files\enums\ImageColor ;
+
 /**
  * Turns an image upright, as the camera that took it meant it to be seen.
  *
@@ -39,7 +41,7 @@ use ImagickPixel ;
  */
 function orientImage( Imagick $image ) :Imagick
 {
-    $transparent = new ImagickPixel( 'transparent' ) ;
+    $transparent = new ImagickPixel( ImageColor::TRANSPARENT ) ;
 
     switch( $image->getImageOrientation() )
     {

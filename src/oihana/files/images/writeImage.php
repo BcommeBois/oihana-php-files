@@ -6,6 +6,7 @@ use Imagick ;
 use ImagickException ;
 use InvalidArgumentException ;
 
+use oihana\enums\Char ;
 use oihana\files\enums\WriteImageOption ;
 use oihana\files\exceptions\DirectoryException ;
 use oihana\files\exceptions\FileException ;
@@ -65,7 +66,7 @@ function writeImage( Imagick $image , string $file , array $options = [] ) :stri
     $keepColorProfile = $options[ WriteImageOption::KEEP_COLOR_PROFILE ] ?? true ;
     $permissions      = $options[ WriteImageOption::PERMISSIONS        ] ?? WriteImageOption::DEFAULT_PERMISSIONS ;
 
-    if( !is_string( $format ) || trim( $format ) === '' )
+    if( !is_string( $format ) || trim( $format ) === Char::EMPTY )
     {
         throw new InvalidArgumentException( 'The format of the image to write is empty.' ) ;
     }

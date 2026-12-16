@@ -10,8 +10,8 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
 | **Extensions de fichier** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`FileSizeUnit`](#filesizeunit) |
-| **Options (clés de tableaux)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`ZipOption`](#zipoption) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Options (clés de tableaux)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / énumérations métier** | [`FindMode`](#findmode) |
 | **Résultats structurés (clés)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
 | **État interne** | [`CanonicalizeBuffer`](#canonicalizebuffer) |
@@ -177,6 +177,17 @@ FileExtension::ENCRYPTED ; // '.enc'
 
 Utilisé comme **clé** dans les mappings format → MIME, notamment par [`getImageMimeType`](files/mime.md#getimagemimetype).
 
+### `ImageColor`
+
+**4 noms de couleur** qu'Imagick comprend — `black`, `red`, `transparent`, `white`. Ex. : le fond transparent que
+[`orientImage`](images/README.md#orientimage) laisse en tournant une image.
+
+### `ImageProfile`
+
+**4 blocs de données** qu'une image peut porter à côté de ses pixels, nommés comme Imagick les nomme — `exif`
+(l'appareil, la date, souvent la position), `icc` (le profil de couleur), `iptc` (légende, auteur), `xmp` (données
+étendues, qui peuvent répéter la position). Utilisé par [`stripImageMetadata`](images/README.md#stripimagemetadata).
+
 ### `FileSizeUnit`
 
 **6 symboles d'unité** binaires (base 1024), du plus petit au plus grand — `B`, `KB`, `MB`, `GB`, `TB`, `PB`.
@@ -218,6 +229,11 @@ Ces classes définissent les **clés acceptées** par les fonctions qui prennent
 ### `TarOption`
 
 6 clés pour [`tar`](archive/tar.md#tar) / [`tarDirectory`](archive/tar.md#tardirectory) / [`untar`](archive/untar.md#untar) : `DRY_RUN`, `EXCLUDE`, `FILTER`, `KEEP_PERMISSIONS`, `OVERWRITE`, `METADATA`.
+
+### `WriteImageOption`
+
+5 clés pour [`writeImage`](images/README.md#writeimage) : `FORMAT`, `KEEP_COLOR_PROFILE`, `PERMISSIONS`, `QUALITY`,
+`STRIP` — et leurs défauts `DEFAULT_FORMAT` (`webp`), `DEFAULT_PERMISSIONS` (`0644`), `DEFAULT_QUALITY` (`80`).
 
 ### `ZipOption`
 

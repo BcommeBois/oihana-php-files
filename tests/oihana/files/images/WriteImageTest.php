@@ -6,11 +6,12 @@ use Imagick ;
 use ImagickException ;
 use InvalidArgumentException ;
 
+use oihana\files\enums\ImageFormat ;
+use oihana\files\enums\ImageProfile ;
 use oihana\files\enums\WriteImageOption ;
 
 use PHPUnit\Framework\Attributes\CoversFunction ;
 use PHPUnit\Framework\Attributes\DataProvider ;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension ;
 use PHPUnit\Framework\TestCase ;
 
 use function oihana\files\deleteDirectory ;
@@ -21,7 +22,6 @@ use function oihana\files\images\writeImage ;
  * written, the image given left untouched.
  */
 #[CoversFunction( 'oihana\files\images\writeImage' )]
-#[RequiresPhpExtension( 'imagick' )]
 final class WriteImageTest extends TestCase
 {
     use ImageFixturesTrait ;
@@ -58,14 +58,14 @@ final class WriteImageTest extends TestCase
     {
         $file = writeImage( self::photo() , $this->directory . '/photo.webp' ) ;
 
-        $this->assertSame( [ 'icc' ] , self::profileNames( new Imagick( $file ) ) ) ;
+        $this->assertSame( [ ImageProfile::ICC ] , self::profileNames( new Imagick( $file ) ) ) ;
     }
 
     public function testTheHiddenDataAreKeptWhenAsked() :void
     {
         $file = writeImage( self::photo() , $this->directory . '/photo.webp' , [ WriteImageOption::STRIP => false ] ) ;
 
-        $this->assertContains( 'xmp' , self::profileNames( new Imagick( $file ) ) ) ;
+        $this->assertContains( ImageProfile::XMP , self::profileNames( new Imagick( $file ) ) ) ;
     }
 
     public function testTheColorProfileGoesTooWhenAsked() :void
@@ -81,7 +81,7 @@ final class WriteImageTest extends TestCase
 
         writeImage( $image , $this->directory . '/photo.webp' ) ;
 
-        $this->assertSame( [ 'icc' , 'xmp' ] , self::profileNames( $image ) ) ;
+        $this->assertSame( [ ImageProfile::ICC , ImageProfile::XMP ] , self::profileNames( $image ) ) ;
         $this->assertSame( 'PNG' , $image->getImageFormat() ) ;
     }
 
@@ -90,7 +90,7 @@ final class WriteImageTest extends TestCase
         $image = self::cornerImage( 400 , 300 ) ;
 
         $high = writeImage( $image , $this->directory . '/high.jpg' , [ WriteImageOption::FORMAT => 'JPG' , WriteImageOption::QUALITY => 95 ] ) ;
-        $low  = writeImage( $image , $this->directory . '/low.jpg'  , [ WriteImageOption::FORMAT => 'jpg' , WriteImageOption::QUALITY => 10 ] ) ;
+        $low  = writeImage( $image , $this->directory . '/low.jpg'  , [ WriteImageOption::FORMAT => ImageFormat::JPG , WriteImageOption::QUALITY => 10 ] ) ;
 
         $this->assertSame( 'JPEG' , new Imagick( $high )->getImageFormat() ) ;
         $this->assertSame( 95 , new Imagick( $high )->getImageCompressionQuality() ) ;

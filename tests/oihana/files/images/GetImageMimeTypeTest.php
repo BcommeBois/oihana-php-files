@@ -6,6 +6,7 @@ use oihana\files\exceptions\DirectoryException;
 use oihana\files\exceptions\FileException;
 use PHPUnit\Framework\TestCase;
 use function oihana\files\deleteDirectory;
+use function oihana\files\images\getImageMimeType;
 use function oihana\files\makeDirectory;
 
 class GetImageMimeTypeTest extends TestCase

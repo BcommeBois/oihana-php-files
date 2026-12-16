@@ -34,6 +34,7 @@ Extensions **recommandées** (sinon certaines fonctions échouent silencieusemen
 | Extension | Rôle |
 |---|---|
 | `ext-phar` | Archives `tar`, `tar.gz`, `tar.bz2` (`tar`, `untar`, `tarDirectory`). Activée par défaut dans la plupart des distributions. |
+| `ext-imagick` | Les copies d'image (`orientImage`, `stripImageMetadata`, `writeImage`) — suggérée par le paquet, requise pour les tests. |
 | `ext-zlib` | Compression `gzip` pour les archives tar (requis pour les tests). |
 | `ext-posix` | Informations de propriétaire / groupe (`getOwnershipInfos`) — requis pour les tests sur Unix. |
 

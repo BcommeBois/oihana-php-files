@@ -13,7 +13,12 @@ La suite vit dans [`tests/`](../../tests) et se lance avec :
 ```shell
 composer test                                        # = ./vendor/bin/phpunit
 ./vendor/bin/phpunit --filter MakeAbsoluteTest       # un seul cas
+composer phpstan                                     # analyse statique, niveau max, sur src/
 ```
+
+L'analyse statique (`phpstan.neon`) tient `src/` au niveau `max`. Les erreurs présentes quand elle a été posée
+(1.8.0) sont gelées dans `phpstan-baseline.neon` : la commande reste verte, et seule une erreur **neuve** la fait
+échouer. Une erreur gelée qu'on corrige se retire de la liste par `composer phpstan:baseline`.
 
 Configuration : [phpunit.xml](../../phpunit.xml). Points clés :
 

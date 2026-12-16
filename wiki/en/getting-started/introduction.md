@@ -63,7 +63,7 @@ src/oihana/
 │   ├── phar/               ← 4 Phar functions
 │   ├── openssl/            ← OpenSSLFileEncryption class
 │   ├── toml/               ← resolveTomlConfig
-│   ├── images/             ← getImageMimeType
+│   ├── images/             ← getImageMimeType, orientImage, stripImageMetadata, writeImage
 │   ├── enums/              ← 18 enums + 3 MIME traits
 │   ├── exceptions/         ← DirectoryException, FileException, UnsupportedCompressionException
 │   └── options/            ← MakeFileOptions, OwnershipInfos (concrete options objects)

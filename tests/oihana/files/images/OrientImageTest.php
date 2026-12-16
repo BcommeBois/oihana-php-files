@@ -6,7 +6,6 @@ use Imagick ;
 
 use PHPUnit\Framework\Attributes\CoversFunction ;
 use PHPUnit\Framework\Attributes\DataProvider ;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension ;
 use PHPUnit\Framework\TestCase ;
 
 use function oihana\files\images\orientImage ;
@@ -16,7 +15,6 @@ use function oihana\files\images\orientImage ;
  * size and on the corner where the first stored pixel ends.
  */
 #[CoversFunction( 'oihana\files\images\orientImage' )]
-#[RequiresPhpExtension( 'imagick' )]
 final class OrientImageTest extends TestCase
 {
     use ImageFixturesTrait ;

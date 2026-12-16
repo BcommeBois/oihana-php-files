@@ -2,8 +2,9 @@
 
 namespace tests\oihana\files\images ;
 
+use oihana\files\enums\ImageProfile ;
+
 use PHPUnit\Framework\Attributes\CoversFunction ;
-use PHPUnit\Framework\Attributes\RequiresPhpExtension ;
 use PHPUnit\Framework\TestCase ;
 
 use function oihana\files\images\stripImageMetadata ;
@@ -12,7 +13,6 @@ use function oihana\files\images\stripImageMetadata ;
  * The hidden data of an image removed — a position, a comment — and its color profile kept.
  */
 #[CoversFunction( 'oihana\files\images\stripImageMetadata' )]
-#[RequiresPhpExtension( 'imagick' )]
 final class StripImageMetadataTest extends TestCase
 {
     use ImageFixturesTrait ;
@@ -21,8 +21,8 @@ final class StripImageMetadataTest extends TestCase
     {
         $image = self::photo() ;
 
-        $this->assertSame( [ 'icc' , 'xmp' ] , self::profileNames( $image ) ) ;
-        $this->assertSame( 'a secret place' , $image->getImageProperty( 'comment' ) ) ;
+        $this->assertSame( [ ImageProfile::ICC , ImageProfile::XMP ] , self::profileNames( $image ) ) ;
+        $this->assertSame( 'a secret place' , $image->getImageProperty( self::COMMENT ) ) ;
     }
 
     public function testTheHiddenDataAreRemovedAndTheColorProfileKept() :void
@@ -31,9 +31,9 @@ final class StripImageMetadataTest extends TestCase
         $result = stripImageMetadata( $image ) ;
 
         $this->assertSame( $image , $result ) ;
-        $this->assertSame( [ 'icc' ] , self::profileNames( $image ) ) ;
-        $this->assertSame( self::colorProfile() , $image->getImageProfile( 'icc' ) ) ;
-        $this->assertNotSame( 'a secret place' , $image->getImageProperty( 'comment' ) ) ;
+        $this->assertSame( [ ImageProfile::ICC ] , self::profileNames( $image ) ) ;
+        $this->assertSame( self::colorProfile() , $image->getImageProfile( ImageProfile::ICC ) ) ;
+        $this->assertNotSame( 'a secret place' , $image->getImageProperty( self::COMMENT ) ) ;
     }
 
     public function testTheColorProfileGoesTooWhenAsked() :void

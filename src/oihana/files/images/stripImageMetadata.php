@@ -5,6 +5,9 @@ namespace oihana\files\images ;
 use Imagick ;
 use ImagickException ;
 
+use oihana\enums\Char ;
+use oihana\files\enums\ImageProfile ;
+
 /**
  * Removes the hidden data of an image : where it was taken, with which camera, when.
  *
@@ -35,13 +38,13 @@ use ImagickException ;
  */
 function stripImageMetadata( Imagick $image , bool $keepColorProfile = true ) :Imagick
 {
-    $colorProfile = $keepColorProfile ? ( $image->getImageProfiles( 'icc' , true )[ 'icc' ] ?? null ) : null ;
+    $colorProfile = $keepColorProfile ? ( $image->getImageProfiles( ImageProfile::ICC , true )[ ImageProfile::ICC ] ?? null ) : null ;
 
     $image->stripImage() ;
 
-    if( is_string( $colorProfile ) && $colorProfile !== '' )
+    if( is_string( $colorProfile ) && $colorProfile !== Char::EMPTY )
     {
-        $image->profileImage( 'icc' , $colorProfile ) ;
+        $image->profileImage( ImageProfile::ICC , $colorProfile ) ;
     }
 
     return $image ;

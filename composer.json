@@ -195,6 +195,8 @@
         "doc": "rm -rf docs && mkdir docs && cp -r .phpdoc/template/assets docs/assets && ./vendor/bin/phpdoc -c phpdoc.xml -v" ,
         "coverage": "XDEBUG_MODE=coverage ./vendor/bin/phpunit --coverage-text --coverage-clover build/coverage/clover.xml --coverage-html build/coverage/html",
         "wiki:links": "php tools/check-wiki-links.php",
+        "phpstan": "./vendor/bin/phpstan analyse",
+        "phpstan:baseline": "./vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon",
         "coverage:md": [
             "@coverage",
             "php tools/clover-to-markdown.php build/coverage/clover.xml build/coverage/COVERAGE.md"
@@ -206,10 +208,12 @@
         "ext-posix" : "*",
         "ext-zlib" : "*",
         "ext-bz2" : "*",
+        "ext-imagick" : "*",
         "phpunit/phpunit": "^13.5",
         "nunomaduro/collision": "^8.8",
         "mikey179/vfsstream": "^1.6",
-        "phpdocumentor/shim": "^3.8"
+        "phpdocumentor/shim": "^3.8",
+        "phpstan/phpstan": "^2.2"
     },
     "config": {
         "allow-plugins": {

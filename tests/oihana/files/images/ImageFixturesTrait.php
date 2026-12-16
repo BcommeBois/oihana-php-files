@@ -6,11 +6,20 @@ use Imagick ;
 use ImagickDraw ;
 use ImagickPixel ;
 
+use oihana\files\enums\ImageColor ;
+use oihana\files\enums\ImageFormat ;
+use oihana\files\enums\ImageProfile ;
+
 /**
  * The images of the tests, made in memory : no photo file lives in the repository.
  */
 trait ImageFixturesTrait
 {
+    /**
+     * The name of the property where an image keeps a comment.
+     */
+    private const string COMMENT = 'comment' ;
+
     /**
      * The names of the profiles an image carries.
      *
@@ -38,11 +47,11 @@ trait ImageFixturesTrait
     private static function cornerImage( int $width = 40 , int $height = 20 ) :Imagick
     {
         $image = new Imagick() ;
-        $image->newImage( $width , $height , new ImagickPixel( 'white' ) ) ;
-        $image->setImageFormat( 'png' ) ;
+        $image->newImage( $width , $height , new ImagickPixel( ImageColor::WHITE ) ) ;
+        $image->setImageFormat( ImageFormat::PNG ) ;
 
         $point = new ImagickDraw() ;
-        $point->setFillColor( new ImagickPixel( 'red' ) ) ;
+        $point->setFillColor( new ImagickPixel( ImageColor::RED ) ) ;
         $point->point( 0 , 0 ) ;
 
         $image->drawImage( $point ) ;
@@ -57,15 +66,15 @@ trait ImageFixturesTrait
     {
         $image = self::cornerImage() ;
 
-        $image->profileImage( 'icc' , self::colorProfile() ) ;
+        $image->profileImage( ImageProfile::ICC , self::colorProfile() ) ;
         $image->profileImage
         (
-            'xmp' ,
+            ImageProfile::XMP ,
             '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
             . '<rdf:Description xmlns:exif="http://ns.adobe.com/exif/1.0/" exif:GPSLatitude="45,30.0N" exif:GPSLongitude="1,15.0E"/>'
             . '</rdf:RDF></x:xmpmeta>'
         ) ;
-        $image->setImageProperty( 'comment' , 'a secret place' ) ;
+        $image->setImageProperty( self::COMMENT , 'a secret place' ) ;
 
         return $image ;
     }

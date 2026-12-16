@@ -34,6 +34,7 @@ Declared in `composer.json`:
 | Extension | Role |
 |---|---|
 | `ext-phar` | `tar`, `tar.gz`, `tar.bz2` archives (`tar`, `untar`, `tarDirectory`). Enabled by default in most distributions. |
+| `ext-imagick` | The copies of an image (`orientImage`, `stripImageMetadata`, `writeImage`) — suggested by the package, required for tests. |
 | `ext-zlib` | `gzip` compression for tar archives (required for tests). |
 | `ext-posix` | Owner/group information (`getOwnershipInfos`) — required for tests on Unix. |
 

@@ -10,8 +10,8 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
 | **File extensions** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`FileSizeUnit`](#filesizeunit) |
-| **Options (array keys)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`ZipOption`](#zipoption) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Options (array keys)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / domain enums** | [`FindMode`](#findmode) |
 | **Structured results (keys)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
 | **Internal state** | [`CanonicalizeBuffer`](#canonicalizebuffer) |
@@ -177,6 +177,17 @@ FileExtension::ENCRYPTED ; // '.enc'
 
 Used as a **key** in format → MIME mappings, notably by [`getImageMimeType`](files/mime.md#getimagemimetype).
 
+### `ImageColor`
+
+**4 color names** Imagick understands — `black`, `red`, `transparent`, `white`. E.g. the transparent background
+[`orientImage`](images/README.md#orientimage) leaves when it turns an image.
+
+### `ImageProfile`
+
+**4 blocks of data** an image can carry beside its pixels, named as Imagick names them — `exif` (the camera, the
+date, often the position), `icc` (the color profile), `iptc` (caption, author), `xmp` (extended data, which can
+repeat the position). Used by [`stripImageMetadata`](images/README.md#stripimagemetadata).
+
 ### `FileSizeUnit`
 
 **6 binary unit symbols** (base 1024), smallest to largest — `B`, `KB`, `MB`, `GB`, `TB`, `PB`.
@@ -218,6 +229,11 @@ These classes define the **keys accepted** by functions taking an options array.
 ### `TarOption`
 
 6 keys for [`tar`](archive/tar.md#tar) / [`tarDirectory`](archive/tar.md#tardirectory) / [`untar`](archive/untar.md#untar): `DRY_RUN`, `EXCLUDE`, `FILTER`, `KEEP_PERMISSIONS`, `OVERWRITE`, `METADATA`.
+
+### `WriteImageOption`
+
+5 keys for [`writeImage`](images/README.md#writeimage): `FORMAT`, `KEEP_COLOR_PROFILE`, `PERMISSIONS`, `QUALITY`,
+`STRIP` — and their defaults `DEFAULT_FORMAT` (`webp`), `DEFAULT_PERMISSIONS` (`0644`), `DEFAULT_QUALITY` (`80`).
 
 ### `ZipOption`
 
