@@ -6,6 +6,7 @@
 |---|---|
 | [`FileException`](#fileexception) | Erreur liée à un **fichier** : assertion échouée, écriture impossible, MIME refusé, chiffrement/déchiffrement KO. |
 | [`DirectoryException`](#directoryexception) | Erreur liée à un **dossier** : assertion échouée, création/suppression échouée, traversal échoué. |
+| [`StorageException`](#storageexception) | Erreur d'un **stockage** : fichier à ranger illisible, rangement, ouverture ou retrait impossible, clé vide. Fille de `FileException`. |
 | [`UnsupportedCompressionException`](#unsupportedcompressionexception) | Type de **compression non supporté** par les fonctions tar / phar. |
 
 > 💡 Ces exceptions ne **partagent pas** de classe parente intermédiaire. Pour les attraper toutes en bloc, utilise `\Exception` ou `\Throwable`.
@@ -121,6 +122,25 @@ catch ( DirectoryException $e ) {
     exit( 1 ) ;
 }
 ```
+
+---
+
+## `StorageException`
+
+```php
+namespace oihana\files\exceptions ;
+
+class StorageException extends FileException { }
+```
+
+Levée par un [stockage](storage/README.md) quand il ne peut pas ranger, ouvrir, mesurer ou retirer le contenu d'une
+clé. Fille de `FileException` : un `catch ( FileException )` l'attrape aussi.
+
+| Code | Cas |
+|---|---|
+| [`DiskStorage::put`](storage/README.md#diskstorage) | Fichier à ranger absent ou illisible, dossier impossible à créer, copie ou droits impossibles. |
+| `DiskStorage::open`, `size` | La clé ne contient rien, ou le fichier ne s'ouvre pas. |
+| `DiskStorage::delete` | Le fichier existe et ne peut pas être retiré. |
 
 ---
 

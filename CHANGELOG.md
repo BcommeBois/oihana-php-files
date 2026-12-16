@@ -14,6 +14,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- **A storage of files by their hash**, in `oihana\files\storage`: the `Storage` interface (`put`, `has`, `open`,
+  `size`, `path`, `delete`) and its first driver, `DiskStorage`. The key is the SHA-256 hash of the content, filed by
+  `hashPath()` under two levels of directories (`ab/cd/abcd…`), without any extension and without any name coming
+  from a client. A file is stored whole or not at all — copied into a hidden file, then linked under its key — and a
+  stored content is never written over, even by two processes storing the same file at once. The rights are set by
+  `chmod`, whatever the `umask`: `2770` for a directory (the setgid bit keeps the group of the root), `0440` for a
+  file. Its errors are a `StorageException`, child of `FileException`. Wiki: `storage/`.
+- `matchesMimeType()`: a detected type against a list of accepted types, where `image/*` accepts any image —
+  `validateMimeType()` knows no wildcard. A wildcard never accepts SVG, which may carry a script: a list names
+  `image/svg+xml` in full to take it.
+- `images\getImageDimensions()`: the width and the height of an image, upright (an EXIF orientation from 5 to 8
+  swaps them), read without decoding the pixels — an image too large is refused before anything decodes it.
 - **The copy of an image**, in `oihana\files\images`: `orientImage()` turns an image upright as its camera
   meant it (the eight EXIF orientations, written with operations every version of `imagick` knows);
   `stripImageMetadata()` removes its hidden data — position, camera, date — and keeps its color profile, so

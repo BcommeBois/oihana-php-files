@@ -280,6 +280,35 @@ function handleUpload( string $uploadPath , string $declaredFormat ) {
 
 ---
 
+## `matchesMimeType`
+
+```php
+matchesMimeType( string $mimeType , array $accepted , array $neverByWildcard = [ ImageMimeType::SVG ] ) : bool
+```
+
+Compare un type **déjà détecté** à une liste de types admis, où un type peut finir par un joker : `image/webp` entre
+dans `image/*`. Elle ne lit aucun fichier : le type vient de [`getMimeType`](#getmimetype), jamais de ce qu'un client
+déclare ni d'une extension. Les deux côtés passent par [`normalizeMimeType`](#normalizemimetype) : paramètres retirés,
+alias ramenés au nom de référence.
+
+**Un joker n'accepte jamais les types de `$neverByWildcard`** — par défaut le SVG, une image qui peut porter un
+script. Une liste qui veut des SVG écrit `image/svg+xml` en toutes lettres.
+
+```php
+use function oihana\files\matchesMimeType ;
+
+matchesMimeType( 'image/webp'    , [ 'image/*' ] ) ;                   // true
+matchesMimeType( 'audio/x-wav'   , [ 'audio/wav' ] ) ;                 // true  : un alias
+matchesMimeType( 'image/svg+xml' , [ 'image/*' ] ) ;                   // false : jamais par un joker
+matchesMimeType( 'image/svg+xml' , [ 'image/*' , 'image/svg+xml' ] ) ; // true  : nommé en toutes lettres
+matchesMimeType( 'text/html'     , [ 'image/*' , 'application/pdf' ] ) ; // false
+```
+
+Différence avec `validateMimeType` : celle-ci lit le fichier et lève une exception ; `matchesMimeType` compare des
+noms, comprend les jokers et rend un booléen — l'appelant choisit son erreur.
+
+---
+
 ## Comparaison rapide
 
 | Fonction             | Détection MIME      | Whitelist | Mapping format→MIME | Lève exception |
@@ -289,6 +318,7 @@ function handleUpload( string $uploadPath , string $declaredFormat ) {
 | `validateMimeType`   | `mime_content_type` | Oui (obligatoire, noms normalisés) | Non | Si pas dans liste |
 | `hasMimeType`        | `getMimeType` | Oui (match partiel) | Non | Jamais (`bool`) |
 | `getImageMimeType`   | `getMimeType` | Indirect (via `$allowedFormats`) | Oui | Si fichier inexistant |
+| `matchesMimeType`    | — (un type déjà détecté) | Oui (jokers `image/*`, sans SVG) | Alias → nom de référence | Jamais (`bool`) |
 | `assertFile`         | Délègue à `validateMimeType` (3e arg) | Oui (optionnel) | Non | Si validation échoue |
 
 ---

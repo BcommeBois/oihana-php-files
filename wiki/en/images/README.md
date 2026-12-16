@@ -2,13 +2,14 @@
 
 Three functions to make the **copy of an image** that is served: turn it upright, remove its hidden data, write it
 to the disk. They work on an `Imagick` object already open: reading the original and choosing the size are left to
-the caller. The fourth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
+the caller. A fourth, `getImageDimensions`, measures a file before any decoding. The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 They need the **`imagick`** extension, declared under `suggest` in `composer.json`: an application that does
 > not touch images does not have to install it.
 
 | Function | Role |
 |---|---|
+| [`getImageDimensions`](#getimagedimensions) | reads the width and the height upright, without decoding the image |
 | [`orientImage`](#orientimage) | turns the image upright, as the orientation written by the camera asks |
 | [`stripImageMetadata`](#stripimagemetadata) | removes the hidden data (position, camera, date), keeps the color profile |
 | [`writeImage`](#writeimage) | writes the image in a format and a quality, never leaving a half-written file |
@@ -29,6 +30,35 @@ writeImage( $image , '/var/cache/photos/photo-640.webp' ) ;        // WebP, no p
 ```
 
 The original is not touched: it keeps all the camera wrote in it. Only the copy is cleaned.
+
+---
+
+## `getImageDimensions`
+
+```php
+getImageDimensions( string $file ) : ?array
+```
+
+Returns `[ width , height ]` of an image **without decoding its pixels**: Imagick reads its header (`pingImage`),
+not its pixels. An image of 30 000 × 30 000 px costs no more memory than a thumbnail — which is what lets a caller
+refuse it **before** anything decodes it.
+
+The dimensions are those of the image **upright**: a photo taken in portrait, stored on its side with an EXIF
+orientation from 5 to 8, gives its height as its width — the dimensions it shows once turned by
+[`orientImage`](#orientimage). For an image of several frames (an animation), the first one is measured.
+
+```php
+use function oihana\files\images\getImageDimensions ;
+
+[ $width , $height ] = getImageDimensions( '/tmp/portrait.jpg' ) ?? [ 0 , 0 ] ; // 3000, 4000
+
+getImageDimensions( '/tmp/notes.txt' ) ; // null : not an image
+```
+
+| Case | Result |
+|---|---|
+| missing or unreadable file | `FileException` |
+| file Imagick does not read as an image | `null` |
 
 ---
 

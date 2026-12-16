@@ -66,7 +66,7 @@ For full details (options, enums, exception handling, contracts), see the table 
 - [Filtered copy](files/copying.md) — `copyFilteredFiles`.
 - [Temporary directories](files/temporary.md) — `getTemporaryDirectory`, `makeTemporaryDirectory`, `makePrivateTemporaryDirectory`, `deleteTemporaryDirectory`.
 - [System](files/system.md) — `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot`, `getSchemeAndHierarchy`, `getOwnershipInfos`, `getDirectory`, `getBaseFileName`, `getFileExtension`, `getTimestampedFile`, `getTimestampedDirectory`.
-- [MIME and validation](files/mime.md) — `validateMimeType`, `getImageMimeType`.
+- [MIME and validation](files/mime.md) — `validateMimeType`, `matchesMimeType`, `getImageMimeType`.
 - [Integrity](files/integrity.md) — `fileChecksum`, `filesAreEqual`, `checksumLine`, `readChecksumLine`.
 
 ### Archives — [`archive/`](archive/)
@@ -92,7 +92,11 @@ For full details (options, enums, exception handling, contracts), see the table 
 
 ### Images — [`images/`](images/)
 
-- [Overview](images/README.md) — `orientImage`, `stripImageMetadata`, `writeImage`: turn an image upright, remove its hidden data (position, camera) while keeping its color profile, write it as WebP to the disk without ever leaving a half-written file (`imagick` extension).
+- [Overview](images/README.md) — `getImageDimensions` (width and height upright, without decoding), `orientImage`, `stripImageMetadata`, `writeImage`: turn an image upright, remove its hidden data (position, camera) while keeping its color profile, write it as WebP to the disk without ever leaving a half-written file (`imagick` extension).
+
+### Storage — [`storage/`](storage/)
+
+- [Overview](storage/README.md) — `hashPath`, the `Storage` interface and its `DiskStorage` driver: store files by their SHA-256 hash, whole or absent, never written over, with rights set whatever the `umask`.
 
 ### Options — [`options/`](options/)
 

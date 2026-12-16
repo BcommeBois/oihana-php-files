@@ -80,6 +80,25 @@ trait ImageFixturesTrait
     }
 
     /**
+     * The bytes of a JPEG whose EXIF block carries an orientation, as a camera writes it.
+     *
+     * Imagick keeps the orientation of a JPEG only in an EXIF block it does not write itself : the block
+     * — one entry, the tag 0x0112 — is put after the start marker of the encoded image.
+     */
+    private static function orientedJpeg( int $orientation , int $width = 40 , int $height = 20 ) :string
+    {
+        $image = self::cornerImage( $width , $height ) ;
+        $image->setImageFormat( ImageFormat::JPEG ) ;
+
+        $tiff    = 'MM' . pack( 'n' , 42 ) . pack( 'N' , 8 )
+                 . pack( 'n' , 1 ) . pack( 'n' , 0x0112 ) . pack( 'n' , 3 ) . pack( 'N' , 1 ) . pack( 'n' , $orientation ) . "\0\0"
+                 . pack( 'N' , 0 ) ;
+        $payload = "Exif\0\0" . $tiff ;
+
+        return "\xFF\xD8" . "\xFF\xE1" . pack( 'n' , strlen( $payload ) + 2 ) . $payload . substr( $image->getImageBlob() , 2 ) ;
+    }
+
+    /**
      * Whether the pixel at the given place is red.
      */
     private static function isRed( Imagick $image , int $x , int $y ) :bool

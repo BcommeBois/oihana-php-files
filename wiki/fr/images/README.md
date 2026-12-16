@@ -2,13 +2,14 @@
 
 Trois fonctions pour fabriquer la **copie d'une image** qu'on sert : la redresser, retirer ses données cachées,
 l'écrire sur le disque. Elles travaillent sur un objet `Imagick` déjà ouvert : lire l'original et choisir la taille
-restent à l'appelant. La quatrième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
+restent à l'appelant. Une quatrième, `getImageDimensions`, mesure un fichier avant tout décodage. La cinquième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 Elles demandent l'extension **`imagick`**, déclarée en `suggest` dans `composer.json` : une application qui
 > ne touche pas aux images n'a pas à l'installer.
 
 | Fonction | Rôle |
 |---|---|
+| [`getImageDimensions`](#getimagedimensions) | lit la largeur et la hauteur d'aplomb, sans décoder l'image |
 | [`orientImage`](#orientimage) | redresse l'image selon l'orientation écrite par l'appareil photo |
 | [`stripImageMetadata`](#stripimagemetadata) | retire les données cachées (position, appareil, date), garde le profil de couleur |
 | [`writeImage`](#writeimage) | écrit l'image dans un format et une qualité, sans jamais laisser un fichier à moitié écrit |
@@ -29,6 +30,35 @@ writeImage( $image , '/var/cache/photos/photo-640.webp' ) ;        // WebP, sans
 ```
 
 L'original n'est pas touché : il garde tout ce que l'appareil y a écrit. Seule la copie est nettoyée.
+
+---
+
+## `getImageDimensions`
+
+```php
+getImageDimensions( string $file ) : ?array
+```
+
+Rend `[ largeur , hauteur ]` d'une image **sans décoder ses pixels** : Imagick lit son en-tête (`pingImage`), pas
+ses pixels. Une image de 30 000 × 30 000 px ne coûte pas plus de mémoire qu'une vignette — c'est ce qui permet de la
+refuser **avant** que quoi que ce soit la décode.
+
+Les dimensions sont celles de l'image **d'aplomb** : une photo prise en portrait, rangée couchée avec une orientation
+EXIF de 5 à 8, rend sa hauteur comme largeur — les dimensions qu'elle montre une fois redressée par
+[`orientImage`](#orientimage). Pour une image à plusieurs vues (une animation), la première est mesurée.
+
+```php
+use function oihana\files\images\getImageDimensions ;
+
+[ $width , $height ] = getImageDimensions( '/tmp/portrait.jpg' ) ?? [ 0 , 0 ] ; // 3000, 4000
+
+getImageDimensions( '/tmp/notes.txt' ) ; // null : pas une image
+```
+
+| Cas | Résultat |
+|---|---|
+| fichier absent ou illisible | `FileException` |
+| fichier qu'Imagick ne lit pas comme une image | `null` |
 
 ---
 

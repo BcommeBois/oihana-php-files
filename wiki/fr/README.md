@@ -66,7 +66,7 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 - [Copie filtrée](files/copying.md) — `copyFilteredFiles`.
 - [Répertoires temporaires](files/temporary.md) — `getTemporaryDirectory`, `makeTemporaryDirectory`, `makePrivateTemporaryDirectory`, `deleteTemporaryDirectory`.
 - [Système](files/system.md) — `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot`, `getSchemeAndHierarchy`, `getOwnershipInfos`, `getDirectory`, `getBaseFileName`, `getFileExtension`, `getTimestampedFile`, `getTimestampedDirectory`.
-- [MIME et validation](files/mime.md) — `validateMimeType`, `getImageMimeType`.
+- [MIME et validation](files/mime.md) — `validateMimeType`, `matchesMimeType`, `getImageMimeType`.
 - [Intégrité](files/integrity.md) — `fileChecksum`, `filesAreEqual`, `checksumLine`, `readChecksumLine`.
 
 ### Archives — [`archive/`](archive/)
@@ -92,7 +92,11 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 
 ### Images — [`images/`](images/)
 
-- [Vue d'ensemble](images/README.md) — `orientImage`, `stripImageMetadata`, `writeImage` : redresser une image, retirer ses données cachées (position, appareil) en gardant son profil de couleur, l'écrire en WebP sur le disque sans jamais laisser un fichier à moitié écrit (extension `imagick`).
+- [Vue d'ensemble](images/README.md) — `getImageDimensions` (largeur et hauteur d'aplomb, sans décoder), `orientImage`, `stripImageMetadata`, `writeImage` : redresser une image, retirer ses données cachées (position, appareil) en gardant son profil de couleur, l'écrire en WebP sur le disque sans jamais laisser un fichier à moitié écrit (extension `imagick`).
+
+### Stockage — [`storage/`](storage/)
+
+- [Vue d'ensemble](storage/README.md) — `hashPath`, l'interface `Storage` et son pilote `DiskStorage` : ranger des fichiers par leur empreinte SHA-256, entiers ou absents, jamais réécrits, avec des droits posés quel que soit l'`umask`.
 
 ### Options — [`options/`](options/)
 

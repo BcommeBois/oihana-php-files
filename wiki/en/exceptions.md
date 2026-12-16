@@ -6,6 +6,7 @@
 |---|---|
 | [`FileException`](#fileexception) | Error related to a **file**: failed assertion, write impossible, refused MIME, encrypt/decrypt failure. |
 | [`DirectoryException`](#directoryexception) | Error related to a **directory**: failed assertion, create/delete failure, traversal failure. |
+| [`StorageException`](#storageexception) | Error of a **storage**: unreadable file to store, storing, opening or removal impossible, empty key. Child of `FileException`. |
 | [`UnsupportedCompressionException`](#unsupportedcompressionexception) | Unsupported **compression type** in tar / phar functions. |
 
 > 💡 These exceptions do **not share** an intermediate parent class. To catch them all together, use `\Exception` or `\Throwable`.
@@ -121,6 +122,25 @@ catch ( DirectoryException $e ) {
     exit( 1 ) ;
 }
 ```
+
+---
+
+## `StorageException`
+
+```php
+namespace oihana\files\exceptions ;
+
+class StorageException extends FileException { }
+```
+
+Thrown by a [storage](storage/README.md) when it cannot store, open, measure or remove the content of a key. Child of
+`FileException`: a `catch ( FileException )` catches it too.
+
+| Code | Case |
+|---|---|
+| [`DiskStorage::put`](storage/README.md#diskstorage) | Missing or unreadable file to store, directory that cannot be created, copy or rights impossible. |
+| `DiskStorage::open`, `size` | The key holds nothing, or the file does not open. |
+| `DiskStorage::delete` | The file exists and cannot be removed. |
 
 ---
 

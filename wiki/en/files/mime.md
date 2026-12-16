@@ -280,6 +280,35 @@ function handleUpload( string $uploadPath , string $declaredFormat ) {
 
 ---
 
+## `matchesMimeType`
+
+```php
+matchesMimeType( string $mimeType , array $accepted , array $neverByWildcard = [ ImageMimeType::SVG ] ) : bool
+```
+
+Compares an **already detected** type with a list of accepted types, where a type may end with a wildcard:
+`image/webp` is accepted by `image/*`. It reads no file: the type comes from [`getMimeType`](#getmimetype), never from
+what a client declares nor from an extension. Both sides go through [`normalizeMimeType`](#normalizemimetype):
+parameters dropped, aliases brought back to the reference name.
+
+**A wildcard never accepts the types of `$neverByWildcard`** — SVG by default, an image that may carry a script. A
+list that wants SVG names `image/svg+xml` in full.
+
+```php
+use function oihana\files\matchesMimeType ;
+
+matchesMimeType( 'image/webp'    , [ 'image/*' ] ) ;                   // true
+matchesMimeType( 'audio/x-wav'   , [ 'audio/wav' ] ) ;                 // true  : an alias
+matchesMimeType( 'image/svg+xml' , [ 'image/*' ] ) ;                   // false : never by a wildcard
+matchesMimeType( 'image/svg+xml' , [ 'image/*' , 'image/svg+xml' ] ) ; // true  : named in full
+matchesMimeType( 'text/html'     , [ 'image/*' , 'application/pdf' ] ) ; // false
+```
+
+Difference with `validateMimeType`: the latter reads the file and throws; `matchesMimeType` compares names,
+understands wildcards and returns a boolean — the caller chooses its error.
+
+---
+
 ## Quick comparison
 
 | Function             | MIME detection      | Whitelist | Format→MIME mapping | Throws |
@@ -289,6 +318,7 @@ function handleUpload( string $uploadPath , string $declaredFormat ) {
 | `validateMimeType`   | `mime_content_type` | Yes (mandatory, normalized names) | No | If not in list |
 | `hasMimeType`        | `getMimeType` | Yes (partial match) | No | Never (`bool`) |
 | `getImageMimeType`   | `getMimeType` | Indirect (via `$allowedFormats`) | Yes | If file does not exist |
+| `matchesMimeType`    | — (an already detected type) | Yes (wildcards `image/*`, without SVG) | Alias → reference name | Never (`bool`) |
 | `assertFile`         | Delegates to `validateMimeType` (3rd arg) | Yes (optional) | No | If validation fails |
 
 ---
