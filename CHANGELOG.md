@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ## [Unreleased]
 
+### Added
+
+- **The copy of an image**, in `oihana\files\images`: `orientImage()` turns an image upright as its camera
+  meant it (the eight EXIF orientations, written with operations every version of `imagick` knows);
+  `stripImageMetadata()` removes its hidden data — position, camera, date — and keeps its color profile, so
+  the colors do not change; `writeImage()` writes it as WebP (or another format, a quality from 1 to 100)
+  through `writeFileAtomic()`, never half written, and removes the hidden data unless asked not to. The
+  image given is left untouched. Their options are in `WriteImageOption`.
+- `ext-imagick` is suggested, not required: an application that does not touch images does not install it.
+  The continuous integration installs it, so the tests of the images run.
+
 ## [1.7.0] - 2026-12-11
 
 Helpers an application wrote for itself, taken in where every program can use them, and each held

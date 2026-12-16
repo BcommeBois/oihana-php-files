@@ -68,6 +68,9 @@
             "src/oihana/files/archive/tar/untarWithBinary.php",
             "src/oihana/files/archive/tar/validateTarStructure.php",
             "src/oihana/files/images/getImageMimeType.php",
+            "src/oihana/files/images/orientImage.php",
+            "src/oihana/files/images/stripImageMetadata.php",
+            "src/oihana/files/images/writeImage.php",
             "src/oihana/files/openssl/assertBlockSizeExponent.php",
             "src/oihana/files/openssl/availableMemoryBytes.php",
             "src/oihana/files/openssl/deriveKey.php",
@@ -182,6 +185,7 @@
         "devium/toml": "^1.0"
     },
     "suggest": {
+        "ext-imagick": "Required by orientImage(), stripImageMetadata() and writeImage(), which turn upright, clean and write the copies of an image.",
         "ext-sodium": "Recommended for OpenSSLFileEncryption: enables Argon2id (stronger, GPU-resistant KDF) and sodium_memzero() (reliable in-memory passphrase wiping). Without it, the library transparently falls back to PBKDF2-SHA256 600 000 iterations.",
         "ext-zlib": "Required by gzipFile()/gunzipFile() for standalone single-file gzip (de)compression.",
         "ext-bz2": "Required by bzip2File()/bunzip2File() for standalone single-file bzip2 (de)compression."

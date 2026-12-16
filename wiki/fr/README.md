@@ -90,6 +90,10 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 
 - [Vue d'ensemble](toml/README.md) — `resolveTomlConfig` : chargement d'une config TOML, fusion profonde avec valeurs par défaut, callback d'initialisation ; `setTomlValue` et `escapeTomlString` : écrire une valeur dans un document sans toucher au reste ; `removeTomlValue` et `tomlValueEnd` : retirer une clé, quelle que soit sa valeur, de la même façon.
 
+### Images — [`images/`](images/)
+
+- [Vue d'ensemble](images/README.md) — `orientImage`, `stripImageMetadata`, `writeImage` : redresser une image, retirer ses données cachées (position, appareil) en gardant son profil de couleur, l'écrire en WebP sur le disque sans jamais laisser un fichier à moitié écrit (extension `imagick`).
+
 ### Options — [`options/`](options/)
 
 - [Vue d'ensemble](options/README.md) — la classe abstraite `Options` (hydratation, sérialisation, format placeholders, génération CLI) et son contrat `Option`, et `formatOptionValue()`, qui écrit la valeur d'une option sur une ligne de commande.

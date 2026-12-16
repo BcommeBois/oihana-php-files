@@ -90,6 +90,10 @@ For full details (options, enums, exception handling, contracts), see the table 
 
 - [Overview](toml/README.md) — `resolveTomlConfig`: load a TOML config, deep-merge it with defaults, optional init callback; `setTomlValue` and `escapeTomlString`: write a value into a document without touching the rest; `removeTomlValue` and `tomlValueEnd`: remove a key, whatever its value, the same way.
 
+### Images — [`images/`](images/)
+
+- [Overview](images/README.md) — `orientImage`, `stripImageMetadata`, `writeImage`: turn an image upright, remove its hidden data (position, camera) while keeping its color profile, write it as WebP to the disk without ever leaving a half-written file (`imagick` extension).
+
 ### Options — [`options/`](options/)
 
 - [Overview](options/README.md) — the abstract `Options` class (hydration, serialisation, placeholder formatting, CLI generation) and its `Option` contract, and `formatOptionValue()`, which writes an option's value on a shell command line.

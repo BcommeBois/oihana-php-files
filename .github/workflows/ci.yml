@@ -23,7 +23,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: fileinfo, openssl, posix, zlib, sodium
+          extensions: fileinfo, openssl, posix, zlib, sodium, imagick
           coverage: none
           tools: composer:v2
 
