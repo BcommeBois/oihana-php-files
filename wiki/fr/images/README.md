@@ -1,8 +1,9 @@
 # Images — `oihana\files\images`
 
-Trois fonctions pour fabriquer la **copie d'une image** qu'on sert : la redresser, retirer ses données cachées,
-l'écrire sur le disque. Elles travaillent sur un objet `Imagick` déjà ouvert : lire l'original et choisir la taille
-restent à l'appelant. Une quatrième, `getImageDimensions`, mesure un fichier avant tout décodage ; `readImageData` lit ce que la photo dit d'elle-même — position, date, appareil, auteur, légende ([plus bas](#les-données-de-la-photo)). La cinquième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
+Quatre fonctions pour fabriquer la **copie d'une image** qu'on sert : la redresser, l'ajuster dans un cadre, retirer
+ses données cachées, l'écrire sur le disque. Elles travaillent sur un objet `Imagick` déjà ouvert : lire l'original
+et choisir la taille restent à l'appelant ; `fitDimensions` annonce la taille d'une copie sans l'image, et
+`imageHasAlpha` aide à choisir son format. Une quatrième, `getImageDimensions`, mesure un fichier avant tout décodage ; `readImageData` lit ce que la photo dit d'elle-même — position, date, appareil, auteur, légende ([plus bas](#les-données-de-la-photo)). La cinquième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 Elles demandent l'extension **`imagick`**, déclarée en `suggest` dans `composer.json` : une application qui
 > ne touche pas aux images n'a pas à l'installer.
@@ -11,6 +12,9 @@ restent à l'appelant. Une quatrième, `getImageDimensions`, mesure un fichier a
 |---|---|
 | [`getImageDimensions`](#getimagedimensions) | lit la largeur et la hauteur d'aplomb, sans décoder l'image |
 | [`orientImage`](#orientimage) | redresse l'image selon l'orientation écrite par l'appareil photo |
+| [`fitImage`](#fitimage) | ajuste l'image dans un cadre : entière (`contain`) ou en le remplissant (`cover`), jamais agrandie |
+| [`fitDimensions`](#fitdimensions) | la taille d'une image ajustée, calculée sans l'image |
+| [`imageHasAlpha`](#imagehasalpha) | dit si l'image a de la transparence |
 | [`stripImageMetadata`](#stripimagemetadata) | retire les données cachées (position, appareil, date), garde le profil de couleur |
 | [`writeImage`](#writeimage) | écrit l'image dans un format et une qualité, sans jamais laisser un fichier à moitié écrit |
 | [`readImageData`](#readimagedata) | lit la position, la date de prise de vue, l'appareil, l'auteur, la légende et les mots-clés |
@@ -24,11 +28,12 @@ restent à l'appelant. Une quatrième, `getImageDimensions`, mesure un fichier a
 use oihana\files\enums\ImageFormat ;
 use oihana\files\enums\WriteImageOption ;
 
+use function oihana\files\images\fitImage ;
 use function oihana\files\images\orientImage ;
 use function oihana\files\images\writeImage ;
 
 $image = orientImage( new Imagick( '/var/uploads/photo.jpg' ) ) ; // debout
-$image->thumbnailImage( 640 , 0 ) ;                                // 640 px de large
+fitImage( $image , 640 ) ;                                        // 640 px de large au plus
 
 writeImage( $image , '/var/cache/photos/photo-640.webp' ) ;        // WebP, sans position ni appareil
 ```
@@ -252,6 +257,62 @@ passage ne la tourne pas deux fois. Une image sans orientation est rendue telle 
 > `Imagick::autoOrient()`, absente de certaines.
 
 L'image est modifiée sur place et rendue pour l'enchaînement.
+
+## `fitImage`
+
+```php
+fitImage( Imagick $image , int $boxWidth , ?int $boxHeight = null , string $fit = ImageFit::CONTAIN ) : Imagick
+```
+
+Ajuste l'image dans un cadre, de l'une des deux façons de [`ImageFit`](../enums.md#imagefit) :
+
+| Ajustement | Résultat |
+|---|---|
+| `contain` (défaut) | l'image entière, réduite jusqu'à tenir dans le cadre, ses proportions gardées ; un cadre sans hauteur ne limite que la largeur |
+| `cover` | le cadre rempli : la partie de l'image aux proportions du cadre est découpée autour du centre, puis réduite ; un cadre sans hauteur est un carré |
+
+```php
+use oihana\files\enums\ImageFit ;
+
+$image = orientImage( new Imagick( '/var/uploads/photo.jpg' ) ) ;   // 4032 × 3024
+
+fitImage( clone $image , 640 ) ;                    // 640 × 480
+fitImage( clone $image , 160 , 160 , ImageFit::COVER ) ; // 160 × 160, le centre de la photo
+```
+
+Une image n'est **jamais agrandie** : celle qui tient déjà dans le cadre est rendue intacte. La réduction se fait
+par le filtre de Lanczos, celui d'une réduction nette. Redressez l'image avant ([`orientImage`](#orientimage)) : le
+cadre se lit sur l'image telle qu'elle est rangée. L'image est modifiée sur place — sa vue courante seulement — et
+rendue pour l'enchaînement.
+
+## `fitDimensions`
+
+```php
+fitDimensions( int $width , int $height , int $boxWidth , ?int $boxHeight = null , string $fit = ImageFit::CONTAIN ) : array
+```
+
+Le calcul seul de [`fitImage`](#fitimage) : la largeur et la hauteur d'une image une fois ajustée, **sans l'image**.
+Une liste de copies peut ainsi annoncer leurs tailles sans ouvrir un seul fichier.
+
+```php
+fitDimensions( 4032 , 3024 , 640 ) ;                        // [ 640 , 480 ]
+fitDimensions( 4032 , 3024 , 160 , 160 , ImageFit::COVER ) ; // [ 160 , 160 ]
+fitDimensions( 120 , 90 , 640 ) ;                           // [ 120 , 90 ] — jamais plus grande
+fitDimensions( 120 , 90 , 160 , 160 , ImageFit::COVER ) ;    // [ 90 , 90 ] — les proportions du cadre
+```
+
+Chaque côté fait un pixel au moins. Une taille nulle ou négative, ou un ajustement inconnu, lève une
+`InvalidArgumentException`.
+
+## `imageHasAlpha`
+
+```php
+imageHasAlpha( Imagick $image ) : bool
+```
+
+Dit si l'image a de la **transparence** : un canal alpha où un pixel au moins n'est pas tout à fait opaque. Un canal
+alpha seul ne suffit pas — bien des PNG en portent un où tout est opaque. Le format d'une copie en dépend : une image
+transparente veut un format qui garde la transparence (PNG, WebP), là où un JPEG la peindrait en noir ou en blanc.
 
 ---
 

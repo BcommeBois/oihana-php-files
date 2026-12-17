@@ -14,6 +14,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- **Fitting an image into a box**, in `oihana\files\images`: `fitImage()` makes the whole image smaller until it
+  holds in the box, its proportions kept (`ImageFit::CONTAIN`, the default), or fills the box and cuts the image
+  around its center (`ImageFit::COVER`) — never making an image larger, by the Lanczos filter. `fitDimensions()` is
+  its arithmetic alone : the size of the fitted image without the image, so that a list of copies tells their sizes
+  without opening a file. `imageHasAlpha()` tells whether an image has transparency — a pixel that is not fully
+  opaque, not merely an alpha channel —, which the format of a copy hangs on. The enumeration `ImageFit` names the
+  two fits. Wiki: `images/` (`fitImage`, `fitDimensions`, `imageHasAlpha`) and `enums.md`.
 - **What a photo tells of itself**, in `oihana\files\images`: `readImageData()` reads the position (latitude,
   longitude, altitude), the date of the shot (ISO 8601, with its offset when the camera wrote it), the camera, the
   author, the copyright, the caption, the keywords and the orientation, from the EXIF and IPTC blocks of an image —

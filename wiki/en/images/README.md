@@ -1,8 +1,9 @@
 # Images — `oihana\files\images`
 
-Three functions to make the **copy of an image** that is served: turn it upright, remove its hidden data, write it
-to the disk. They work on an `Imagick` object already open: reading the original and choosing the size are left to
-the caller. A fourth, `getImageDimensions`, measures a file before any decoding; `readImageData` reads what the photo tells of itself — position, date, camera, author, caption ([below](#the-data-of-the-photo)). The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
+Four functions to make the **copy of an image** that is served: turn it upright, fit it into a box, remove its hidden
+data, write it to the disk. They work on an `Imagick` object already open: reading the original and choosing the size
+are left to the caller; `fitDimensions` tells the size of a copy without the image, and `imageHasAlpha` helps to
+choose its format. A fourth, `getImageDimensions`, measures a file before any decoding; `readImageData` reads what the photo tells of itself — position, date, camera, author, caption ([below](#the-data-of-the-photo)). The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 They need the **`imagick`** extension, declared under `suggest` in `composer.json`: an application that does
 > not touch images does not have to install it.
@@ -11,6 +12,9 @@ the caller. A fourth, `getImageDimensions`, measures a file before any decoding;
 |---|---|
 | [`getImageDimensions`](#getimagedimensions) | reads the width and the height upright, without decoding the image |
 | [`orientImage`](#orientimage) | turns the image upright, as the orientation written by the camera asks |
+| [`fitImage`](#fitimage) | fits the image into a box: whole (`contain`) or filling it (`cover`), never made larger |
+| [`fitDimensions`](#fitdimensions) | the size of a fitted image, computed without the image |
+| [`imageHasAlpha`](#imagehasalpha) | tells whether the image has transparency |
 | [`stripImageMetadata`](#stripimagemetadata) | removes the hidden data (position, camera, date), keeps the color profile |
 | [`writeImage`](#writeimage) | writes the image in a format and a quality, never leaving a half-written file |
 | [`readImageData`](#readimagedata) | reads the position, the date of the shot, the camera, the author, the caption and the keywords |
@@ -24,11 +28,12 @@ the caller. A fourth, `getImageDimensions`, measures a file before any decoding;
 use oihana\files\enums\ImageFormat ;
 use oihana\files\enums\WriteImageOption ;
 
+use function oihana\files\images\fitImage ;
 use function oihana\files\images\orientImage ;
 use function oihana\files\images\writeImage ;
 
 $image = orientImage( new Imagick( '/var/uploads/photo.jpg' ) ) ; // upright
-$image->thumbnailImage( 640 , 0 ) ;                                // 640 px wide
+fitImage( $image , 640 ) ;                                        // 640 px wide at most
 
 writeImage( $image , '/var/cache/photos/photo-640.webp' ) ;        // WebP, no position, no camera
 ```
@@ -253,6 +258,62 @@ turn it twice. An image without an orientation is given back as it is.
 > `Imagick::autoOrient()`, which some versions lack.
 
 The image is changed in place and returned for chaining.
+
+## `fitImage`
+
+```php
+fitImage( Imagick $image , int $boxWidth , ?int $boxHeight = null , string $fit = ImageFit::CONTAIN ) : Imagick
+```
+
+Fits the image into a box, in one of the two ways of [`ImageFit`](../enums.md#imagefit):
+
+| Fit | Result |
+|---|---|
+| `contain` (default) | the whole image, made smaller until it holds in the box, its proportions kept; a box without a height limits the width only |
+| `cover` | the box filled: the part of the image with the proportions of the box is cut around the center, then made smaller; a box without a height is a square |
+
+```php
+use oihana\files\enums\ImageFit ;
+
+$image = orientImage( new Imagick( '/var/uploads/photo.jpg' ) ) ;   // 4032 × 3024
+
+fitImage( clone $image , 640 ) ;                    // 640 × 480
+fitImage( clone $image , 160 , 160 , ImageFit::COVER ) ; // 160 × 160, the center of the photo
+```
+
+An image is **never made larger**: one that already holds in the box is given back untouched. The reduction uses
+the Lanczos filter, the one of a sharp reduction. Turn the image upright before ([`orientImage`](#orientimage)): the
+box is read on the image as it is stored. The image is changed in place — its current frame only — and returned for
+chaining.
+
+## `fitDimensions`
+
+```php
+fitDimensions( int $width , int $height , int $boxWidth , ?int $boxHeight = null , string $fit = ImageFit::CONTAIN ) : array
+```
+
+The arithmetic of [`fitImage`](#fitimage) alone: the width and the height of an image once fitted, **without the
+image**. A list of copies can tell their sizes without opening a single file.
+
+```php
+fitDimensions( 4032 , 3024 , 640 ) ;                        // [ 640 , 480 ]
+fitDimensions( 4032 , 3024 , 160 , 160 , ImageFit::COVER ) ; // [ 160 , 160 ]
+fitDimensions( 120 , 90 , 640 ) ;                           // [ 120 , 90 ] — never larger
+fitDimensions( 120 , 90 , 160 , 160 , ImageFit::COVER ) ;    // [ 90 , 90 ] — the proportions of the box
+```
+
+Each side is one pixel at least. A size that is zero or negative, or an unknown fit, throws an
+`InvalidArgumentException`.
+
+## `imageHasAlpha`
+
+```php
+imageHasAlpha( Imagick $image ) : bool
+```
+
+Tells whether the image has **transparency**: an alpha channel where one pixel at least is not fully opaque. An alpha
+channel alone is not enough — many PNG files carry one where everything is opaque. The format of a copy hangs on it:
+a transparent image needs a format that keeps transparency (PNG, WebP), where a JPEG would paint it black or white.
 
 ---
 

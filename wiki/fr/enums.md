@@ -10,7 +10,7 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
 | **Extensions de fichier** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
 | **Options (clés de tableaux)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / énumérations métier** | [`FindMode`](#findmode) |
 | **Résultats structurés (clés)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
@@ -181,6 +181,12 @@ Utilisé comme **clé** dans les mappings format → MIME, notamment par [`getIm
 
 **4 noms de couleur** qu'Imagick comprend — `black`, `red`, `transparent`, `white`. Ex. : le fond transparent que
 [`orientImage`](images/README.md#orientimage) laisse en tournant une image.
+
+### `ImageFit`
+
+**2 façons** d'ajuster une image dans un cadre — `contain` (l'image entière, réduite) et `cover` (le cadre rempli,
+l'image découpée autour du centre). Utilisé par [`fitImage`](images/README.md#fitimage) et
+[`fitDimensions`](images/README.md#fitdimensions).
 
 ### `ImageProfile`
 

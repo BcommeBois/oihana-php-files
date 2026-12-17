@@ -10,7 +10,7 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
 | **File extensions** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
 | **Options (array keys)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / domain enums** | [`FindMode`](#findmode) |
 | **Structured results (keys)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
@@ -181,6 +181,12 @@ Used as a **key** in format → MIME mappings, notably by [`getImageMimeType`](f
 
 **4 color names** Imagick understands — `black`, `red`, `transparent`, `white`. E.g. the transparent background
 [`orientImage`](images/README.md#orientimage) leaves when it turns an image.
+
+### `ImageFit`
+
+**2 ways** to fit an image into a box — `contain` (the whole image, made smaller) and `cover` (the box filled, the
+image cut around its center). Used by [`fitImage`](images/README.md#fitimage) and
+[`fitDimensions`](images/README.md#fitdimensions).
 
 ### `ImageProfile`
 
