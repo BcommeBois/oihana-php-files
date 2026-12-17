@@ -21,6 +21,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   stored content is never written over, even by two processes storing the same file at once. The rights are set by
   `chmod`, whatever the `umask`: `2770` for a directory (the setgid bit keeps the group of the root), `0440` for a
   file. Its errors are a `StorageException`, child of `FileException`. Wiki: `storage/`.
+- `StorageInventory`, an interface beside `Storage`: `keys()` gives every key kept, one at a time (a generator),
+  `modified()` when a content was stored, `freeBytes()` and `totalBytes()` the room of its medium — what a check of a
+  storage needs: files no record holds, a disk filling up. Beside `Storage` and not inside it, so that a driver which
+  cannot list or measure itself still is a storage. `DiskStorage` implements it: `keys()` walks its two levels of
+  directories in the order of the hashes and skips what is not filed under its hash (a store in progress, a file put
+  by hand).
 - `matchesMimeType()`: a detected type against a list of accepted types, where `image/*` accepts any image —
   `validateMimeType()` knows no wildcard. A wildcard never accepts SVG, which may carry a script: a list names
   `image/svg+xml` in full to take it.

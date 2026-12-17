@@ -96,7 +96,7 @@ For full details (options, enums, exception handling, contracts), see the table 
 
 ### Storage — [`storage/`](storage/)
 
-- [Overview](storage/README.md) — `hashPath`, the `Storage` interface and its `DiskStorage` driver: store files by their SHA-256 hash, whole or absent, never written over, with rights set whatever the `umask`.
+- [Overview](storage/README.md) — `hashPath`, the `Storage` interface and its `DiskStorage` driver, the `StorageInventory` interface: store files by their SHA-256 hash, whole or absent, never written over, with rights set whatever the `umask`.
 
 ### Options — [`options/`](options/)
 

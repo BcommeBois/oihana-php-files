@@ -9,6 +9,7 @@ class behind the same interface.
 | [`hashPath`](#hashpath) | the relative path of a file stored by its SHA-256 hash |
 | [`Storage`](#storage) | the interface: store, know, open, measure, remove |
 | [`DiskStorage`](#diskstorage) | the driver on a local disk |
+| [`StorageInventory`](#storageinventory) | the interface beside it: list the keys, date a content, measure the room |
 | `StorageException` | any error of a storage (`oihana\files\exceptions`, child of `FileException`) |
 
 ## Why store by hash
@@ -108,9 +109,53 @@ Removing a file needs to write in its directory, not in the file: `delete()` wor
 
 ---
 
+## `StorageInventory`
+
+A second interface, **beside** `Storage`: what the storage keeps, and the room it has left. A driver that cannot list
+its keys or measure its medium (an object storage without a listing, a remote server) implements `Storage` alone; the
+caller asks first `$storage instanceof StorageInventory`.
+
+| Method | Returns | Throws |
+|---|---|---|
+| `keys()` | every key kept, one at a time (a generator: never the whole list in memory) | `StorageException` when a directory cannot be read |
+| `modified( $key )` | when the content was stored (a Unix timestamp), or `null` when the key holds nothing | `InvalidArgumentException` for a key that is not a hash |
+| `freeBytes()` | the room left on the medium, in bytes, or `null` when it cannot be known | — |
+| `totalBytes()` | the size of the medium, in bytes, or `null` when it cannot be known | — |
+
+```php
+use oihana\files\storage\DiskStorage ;
+use oihana\files\storage\StorageInventory ;
+
+use function oihana\files\formatFileSize ;
+
+$storage = new DiskStorage( '/srv/library/storage' ) ;
+
+if ( $storage instanceof StorageInventory )
+{
+    echo formatFileSize( $storage->freeBytes() ?? 0 ) ; // e.g. "185.3 GB"
+
+    foreach ( $storage->keys() as $key )
+    {
+        $since = time() - ( $storage->modified( $key ) ?? time() ) ; // how many seconds it has been stored
+    }
+}
+```
+
+**`DiskStorage` is an inventory.** `keys()` walks `<root>/ab/cd/` in the order of the hashes and gives a name only when
+it is a hash filed where `hashPath()` puts it: the hidden file of a store in progress, or a file put there by hand, is
+not a key — what `keys()` skips, `has()` does not find either. `modified()` reads the time of the file: a stored content
+never changes, so it is the time it was stored. `freeBytes()` and `totalBytes()` measure the disk of the root
+(`disk_free_space()`, `disk_total_space()`).
+
+> 💡 A file no record holds is not always lost: the storage stores the file **then** the caller writes its record.
+> Before removing such a file, wait until `modified()` is old enough.
+
+---
+
 ## See also
 
 - [Integrity](../files/integrity.md) — `fileChecksum`, to compute the key.
+- [System](../files/system.md#formatfilesize) — `formatFileSize`, to write a size in bytes so that it reads (`1.18 MB`).
 - [MIME and validation](../files/mime.md#matchesmimetype) — `matchesMimeType`, to check a type before storing.
 - [Images](../images/README.md#getimagedimensions) — `getImageDimensions`, to refuse a too large image before decoding it.
 - [Exceptions](../exceptions.md) — `StorageException`.

@@ -23,6 +23,9 @@ use function oihana\files\assertDirectory ;
  * to the group of the root, whatever the process that creates it — and a stored file is `0440` : read-only,
  * even for its owner. Removing a file needs the right to write in its directory, not in the file.
  *
+ * It is also a {@see StorageInventory} : it lists its keys by walking its two levels of directories, and measures
+ * the disk its root lives on.
+ *
  * @example
  * ```php
  * use oihana\files\storage\DiskStorage ;
@@ -43,7 +46,7 @@ use function oihana\files\assertDirectory ;
  * @author  Marc Alcaraz (ekameleon)
  * @since   1.8.0
  */
-final class DiskStorage implements Storage
+final class DiskStorage implements Storage , StorageInventory
 {
     /**
      * Creates a storage under a root directory.
@@ -77,6 +80,16 @@ final class DiskStorage implements Storage
     public const int DEFAULT_FILE_PERMISSIONS = 0440 ;
 
     /**
+     * The name of a file of the storage : a SHA-256 hash.
+     */
+    private const string KEY_PATTERN = '/^[0-9a-f]{64}$/' ;
+
+    /**
+     * The name of a directory of the storage : two characters of a hash.
+     */
+    private const string LEVEL_PATTERN = '/^[0-9a-f]{2}$/' ;
+
+    /**
      * The root directory, without its trailing slash.
      */
     public readonly string $root ;
@@ -102,11 +115,74 @@ final class DiskStorage implements Storage
     }
 
     /**
+     * The room left on the disk of the root, in bytes (`disk_free_space()`).
+     *
+     * @return int|null Null when the system cannot tell.
+     */
+    public function freeBytes() :?int
+    {
+        $bytes = @disk_free_space( $this->root ) ;
+
+        return $bytes === false ? null : (int) $bytes ;
+    }
+
+    /**
      * @inheritDoc
      */
     public function has( string $key ) :bool
     {
         return is_file( $this->location( $key ) ) ;
+    }
+
+    /**
+     * Every key under the root, in the order of the hashes.
+     *
+     * Walks `<root>/ab/cd/` and gives a name only when it is a SHA-256 hash filed where {@see hashPath()} puts it :
+     * a hidden temporary file of a store in progress, or any file put there by hand, is not a key.
+     *
+     * @return iterable<string>
+     *
+     * @throws StorageException When a directory of the storage cannot be read.
+     */
+    public function keys() :iterable
+    {
+        foreach ( $this->entries( $this->root , self::LEVEL_PATTERN ) as $first )
+        {
+            $level = $this->root . Char::SLASH . $first ;
+
+            foreach ( $this->entries( $level , self::LEVEL_PATTERN ) as $second )
+            {
+                $directory = $level . Char::SLASH . $second ;
+
+                foreach ( $this->entries( $directory , self::KEY_PATTERN ) as $key )
+                {
+                    if ( str_starts_with( $key , $first . $second ) && is_file( $directory . Char::SLASH . $key ) )
+                    {
+                        yield $key ;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * When the content of a key was stored : the modification time of its file.
+     *
+     * @param string $key The SHA-256 hash of the content.
+     *
+     * @return int|null A Unix timestamp, or null when the key holds nothing.
+     *
+     * @throws InvalidArgumentException When the key is not a SHA-256 hash.
+     */
+    public function modified( string $key ) :?int
+    {
+        $file = $this->location( $key ) ;
+
+        clearstatcache( true , $file ) ;
+
+        $time = is_file( $file ) ? @filemtime( $file ) : false ;
+
+        return $time === false ? null : $time ;
     }
 
     /**
@@ -212,6 +288,50 @@ final class DiskStorage implements Storage
         }
 
         return $size ;
+    }
+
+    /**
+     * The size of the disk of the root, in bytes (`disk_total_space()`).
+     *
+     * @return int|null Null when the system cannot tell.
+     */
+    public function totalBytes() :?int
+    {
+        $bytes = @disk_total_space( $this->root ) ;
+
+        return $bytes === false ? null : (int) $bytes ;
+    }
+
+    /**
+     * The names of a directory of the storage that match a pattern, in order.
+     *
+     * @param string $directory The directory.
+     * @param string $pattern   The pattern a name must match.
+     *
+     * @return list<string>
+     *
+     * @throws StorageException When the directory cannot be read.
+     */
+    private function entries( string $directory , string $pattern ) :array
+    {
+        $names = @scandir( $directory ) ;
+
+        if ( $names === false )
+        {
+            throw new StorageException( sprintf( 'The directory "%s" cannot be read.' , $directory ) ) ;
+        }
+
+        $entries = [] ;
+
+        foreach ( $names as $name )
+        {
+            if ( preg_match( $pattern , $name ) === 1 )
+            {
+                $entries[] = $name ;
+            }
+        }
+
+        return $entries ;
     }
 
     /**

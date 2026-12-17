@@ -9,6 +9,7 @@ classe de plus derrière la même interface.
 | [`hashPath`](#hashpath) | le chemin relatif d'un fichier rangé par son empreinte SHA-256 |
 | [`Storage`](#storage) | l'interface : ranger, savoir, ouvrir, mesurer, retirer |
 | [`DiskStorage`](#diskstorage) | le pilote sur un disque local |
+| [`StorageInventory`](#storageinventory) | l'interface d'à côté : lister les clés, dater un contenu, mesurer la place |
 | `StorageException` | toute erreur d'un stockage (`oihana\files\exceptions`, fille de `FileException`) |
 
 ## Pourquoi ranger par empreinte
@@ -108,9 +109,53 @@ Retirer un fichier demande d'écrire dans son dossier, pas dans le fichier : `de
 
 ---
 
+## `StorageInventory`
+
+Une seconde interface, **à côté** de `Storage` : ce que le stockage garde, et la place qui lui reste. Un pilote qui ne
+sait pas lister ses clés ou mesurer son support (un stockage objet sans liste, un serveur distant) n'implémente que
+`Storage` ; l'appelant demande d'abord `$storage instanceof StorageInventory`.
+
+| Méthode | Rend | Lève |
+|---|---|---|
+| `keys()` | chaque clé gardée, une à une (un générateur : jamais toute la liste en mémoire) | `StorageException` si un dossier ne se lit pas |
+| `modified( $key )` | l'heure où le contenu a été rangé (horodatage Unix), ou `null` si la clé est vide | `InvalidArgumentException` pour une clé qui n'est pas une empreinte |
+| `freeBytes()` | la place libre du support, en octets, ou `null` si elle ne se sait pas | — |
+| `totalBytes()` | la taille du support, en octets, ou `null` si elle ne se sait pas | — |
+
+```php
+use oihana\files\storage\DiskStorage ;
+use oihana\files\storage\StorageInventory ;
+
+use function oihana\files\formatFileSize ;
+
+$storage = new DiskStorage( '/srv/library/storage' ) ;
+
+if ( $storage instanceof StorageInventory )
+{
+    echo formatFileSize( $storage->freeBytes() ?? 0 ) ; // par exemple "185.3 GB"
+
+    foreach ( $storage->keys() as $key )
+    {
+        $since = time() - ( $storage->modified( $key ) ?? time() ) ; // depuis combien de secondes il est rangé
+    }
+}
+```
+
+**`DiskStorage` est un inventaire.** `keys()` parcourt `<racine>/ab/cd/` dans l'ordre des empreintes et ne rend un nom
+que s'il est une empreinte rangée là où `hashPath()` la met : le fichier caché d'un rangement en cours, ou un fichier
+posé à la main, n'est pas une clé — ce que `keys()` saute, `has()` ne le trouve pas non plus. `modified()` lit l'heure
+du fichier : un contenu rangé ne change jamais, c'est l'heure de son rangement. `freeBytes()` et `totalBytes()` mesurent
+le disque de la racine (`disk_free_space()`, `disk_total_space()`).
+
+> 💡 Un fichier qu'aucune fiche ne tient n'est pas forcément perdu : le rangement range le fichier **puis** l'appelant
+> écrit sa fiche. Avant d'effacer un tel fichier, attendre que `modified()` soit assez ancien.
+
+---
+
 ## Voir aussi
 
 - [Intégrité](../files/integrity.md) — `fileChecksum`, pour calculer la clé.
+- [Système](../files/system.md#formatfilesize) — `formatFileSize`, pour écrire une taille en octets de façon lisible (`1.18 MB`).
 - [MIME et validation](../files/mime.md#matchesmimetype) — `matchesMimeType`, pour vérifier un type avant de ranger.
 - [Images](../images/README.md#getimagedimensions) — `getImageDimensions`, pour refuser une image trop grande avant de la décoder.
 - [Exceptions](../exceptions.md) — `StorageException`.

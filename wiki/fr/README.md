@@ -96,7 +96,7 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 
 ### Stockage — [`storage/`](storage/)
 
-- [Vue d'ensemble](storage/README.md) — `hashPath`, l'interface `Storage` et son pilote `DiskStorage` : ranger des fichiers par leur empreinte SHA-256, entiers ou absents, jamais réécrits, avec des droits posés quel que soit l'`umask`.
+- [Vue d'ensemble](storage/README.md) — `hashPath`, l'interface `Storage` et son pilote `DiskStorage`, l'inventaire `StorageInventory` : ranger des fichiers par leur empreinte SHA-256, entiers ou absents, jamais réécrits, avec des droits posés quel que soit l'`umask`.
 
 ### Options — [`options/`](options/)
 
