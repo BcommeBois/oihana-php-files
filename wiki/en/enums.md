@@ -188,6 +188,20 @@ Used as a **key** in format → MIME mappings, notably by [`getImageMimeType`](f
 date, often the position), `icc` (the color profile), `iptc` (caption, author), `xmp` (extended data, which can
 repeat the position). Used by [`stripImageMetadata`](images/README.md#stripimagemetadata).
 
+### `ExifDirectory`, `ExifTag`, `ExifType`, `IptcTag`, `CompassPoint`
+
+The names of what [`readImageData`](images/README.md#readimagedata) reads and
+[`buildExifProfile`](images/README.md#buildexifprofile) and [`buildIptcBlock`](images/README.md#buildiptcblock) write:
+
+- `ExifDirectory` — the **3 directories** of an EXIF block, as [`readExifProfile`](images/README.md#readexifprofile)
+  names them: `main`, `exif` (the photo), `gps` (the position);
+- `ExifTag` — the **16 entry numbers** read (`MAKE` = `0x010F`, `GPS_LATITUDE` = `0x0002`…); a number holds only in
+  its directory;
+- `ExifType` — the **8 types** of value of an entry (`ASCII`, `SHORT`, `RATIONAL`…) and `SIZES`, the bytes of each;
+- `IptcTag` — the **5 IPTC tags**, named as `iptcparse()` names them: `1#090` (character set), `2#025` (keywords),
+  `2#080` (author), `2#116` (copyright), `2#120` (caption); and `UTF8`, the value announcing UTF-8;
+- `CompassPoint` — the **4 sides** of a coordinate: `N`, `S`, `E`, `W`.
+
 ### `FileSizeUnit`
 
 **6 binary unit symbols** (base 1024), smallest to largest — `B`, `KB`, `MB`, `GB`, `TB`, `PB`.

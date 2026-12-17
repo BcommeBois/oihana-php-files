@@ -4,11 +4,19 @@ namespace tests\oihana\files\images ;
 
 use Imagick ;
 use ImagickDraw ;
+use ImagickDrawException;
+use ImagickException;
 use ImagickPixel ;
 
+use ImagickPixelException;
+use oihana\files\enums\ExifTag ;
+use oihana\files\enums\ExifType ;
 use oihana\files\enums\ImageColor ;
 use oihana\files\enums\ImageFormat ;
 use oihana\files\enums\ImageProfile ;
+use oihana\files\images\ExifEntry ;
+
+use function oihana\files\images\buildExifProfile ;
 
 /**
  * The images of the tests, made in memory : no photo file lives in the repository.
@@ -23,7 +31,11 @@ trait ImageFixturesTrait
     /**
      * The names of the profiles an image carries.
      *
+     * @param Imagick $image
+     *
      * @return list<string>
+     *
+     * @throws ImagickException
      */
     private static function profileNames( Imagick $image ) :array
     {
@@ -43,6 +55,14 @@ trait ImageFixturesTrait
 
     /**
      * A white image with a red pixel in its first stored corner, the top-left one.
+     *
+     * @param int $width
+     * @param int $height
+     *
+     * @return Imagick
+     *
+     * @throws ImagickException
+     * @throws ImagickDrawException
      */
     private static function cornerImage( int $width = 40 , int $height = 20 ) :Imagick
     {
@@ -61,6 +81,11 @@ trait ImageFixturesTrait
 
     /**
      * A photo that carries what a camera writes : a position (XMP), a comment, and a color profile.
+     *
+     * @return Imagick
+     *
+     * @throws ImagickDrawException
+     * @throws ImagickException
      */
     private static function photo() :Imagick
     {
@@ -83,23 +108,76 @@ trait ImageFixturesTrait
      * The bytes of a JPEG whose EXIF block carries an orientation, as a camera writes it.
      *
      * Imagick keeps the orientation of a JPEG only in an EXIF block it does not write itself : the block
-     * — one entry, the tag 0x0112 — is put after the start marker of the encoded image.
+     * — one entry, the orientation — is put after the start marker of the encoded image.
+     *
+     * @param int $orientation
+     * @param int $width
+     * @param int $height
+     *
+     * @return string
+     *
+     * @throws ImagickDrawException
+     * @throws ImagickException
      */
     private static function orientedJpeg( int $orientation , int $width = 40 , int $height = 20 ) :string
     {
         $image = self::cornerImage( $width , $height ) ;
         $image->setImageFormat( ImageFormat::JPEG ) ;
 
-        $tiff    = 'MM' . pack( 'n' , 42 ) . pack( 'N' , 8 )
-                 . pack( 'n' , 1 ) . pack( 'n' , 0x0112 ) . pack( 'n' , 3 ) . pack( 'N' , 1 ) . pack( 'n' , $orientation ) . "\0\0"
-                 . pack( 'N' , 0 ) ;
-        $payload = "Exif\0\0" . $tiff ;
+        $payload = buildExifProfile( [ ExifEntry::numbers( ExifTag::ORIENTATION , ExifType::SHORT , [ $orientation ] ) ] ) ;
 
         return "\xFF\xD8" . "\xFF\xE1" . pack( 'n' , strlen( $payload ) + 2 ) . $payload . substr( $image->getImageBlob() , 2 ) ;
     }
 
     /**
+     * A JPEG photo carrying an EXIF block and, when given, an IPTC block — as a camera, then a photo software, write them.
+     *
+     * @param string|null $exif
+     * @param string|null $iptc
+     *
+     * @return Imagick
+     *
+     * @throws ImagickDrawException
+     * @throws ImagickException
+     */
+    private static function photoJpeg( ?string $exif , ?string $iptc = null ) :Imagick
+    {
+        $image = self::cornerImage() ;
+        $image->setImageFormat( ImageFormat::JPEG ) ;
+
+        $jpeg = $image->getImageBlob() ;
+
+        if ( $exif !== null )
+        {
+            $jpeg = "\xFF\xD8" . "\xFF\xE1" . pack( 'n' , strlen( $exif ) + 2 ) . $exif . substr( $jpeg , 2 ) ;
+        }
+
+        if ( $iptc !== null )
+        {
+            $file = tempnam( sys_get_temp_dir() , 'iptc' ) ;
+            file_put_contents( $file , $jpeg ) ;
+
+            $jpeg = (string) iptcembed( $iptc , $file ) ;
+            unlink( $file ) ;
+        }
+
+        $photo = new Imagick() ;
+        $photo->readImageBlob( $jpeg ) ;
+
+        return $photo ;
+    }
+
+    /**
      * Whether the pixel at the given place is red.
+     *
+     * @param Imagick $image
+     * @param int $x
+     * @param int $y
+     *
+     * @return bool
+     *
+     * @throws ImagickException
+     * @throws ImagickPixelException
      */
     private static function isRed( Imagick $image , int $x , int $y ) :bool
     {

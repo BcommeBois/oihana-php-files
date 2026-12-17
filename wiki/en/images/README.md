@@ -2,7 +2,7 @@
 
 Three functions to make the **copy of an image** that is served: turn it upright, remove its hidden data, write it
 to the disk. They work on an `Imagick` object already open: reading the original and choosing the size are left to
-the caller. A fourth, `getImageDimensions`, measures a file before any decoding. The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
+the caller. A fourth, `getImageDimensions`, measures a file before any decoding; `readImageData` reads what the photo tells of itself — position, date, camera, author, caption ([below](#the-data-of-the-photo)). The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 They need the **`imagick`** extension, declared under `suggest` in `composer.json`: an application that does
 > not touch images does not have to install it.
@@ -13,6 +13,10 @@ the caller. A fourth, `getImageDimensions`, measures a file before any decoding.
 | [`orientImage`](#orientimage) | turns the image upright, as the orientation written by the camera asks |
 | [`stripImageMetadata`](#stripimagemetadata) | removes the hidden data (position, camera, date), keeps the color profile |
 | [`writeImage`](#writeimage) | writes the image in a format and a quality, never leaving a half-written file |
+| [`readImageData`](#readimagedata) | reads the position, the date of the shot, the camera, the author, the caption and the keywords |
+| [`readExifProfile`](#readexifprofile) | reads the entries of an EXIF block, byte by byte |
+| [`exifDegrees`](#exifdegrees), [`exifDateTime`](#exifdatetime) | an EXIF coordinate and date, in decimal degrees and in ISO 8601 |
+| [`buildExifProfile`](#buildexifprofile), [`buildIptcBlock`](#buildiptcblock) | write an EXIF block (`ExifEntry` entries) and an IPTC block |
 
 ## The path of a copy
 
@@ -30,6 +34,165 @@ writeImage( $image , '/var/cache/photos/photo-640.webp' ) ;        // WebP, no p
 ```
 
 The original is not touched: it keeps all the camera wrote in it. Only the copy is cleaned.
+
+---
+
+## The data of the photo
+
+What a photo tells of itself, beside its pixels: where and when it was taken, with what camera, by whom, what it
+shows. An image only **pinged** (`Imagick::pingImage()`) carries them: nothing is decoded.
+
+```php
+use function oihana\files\images\readImageData ;
+
+$image = new Imagick() ;
+$image->pingImage( '/var/uploads/photo.jpg' ) ;
+
+$data = readImageData( $image ) ;
+
+$data->hasLocation() ; // true
+$data->latitude ;      // 43.6047
+$data->longitude ;     // -1.4442
+$data->dateCreated ;   // '2026-05-14T10:32:07+02:00'
+$data->make ;          // 'Fictive'
+$data->keywords ;      // [ 'facade' , 'larch' ]
+```
+
+### `readImageData`
+
+```php
+readImageData( Imagick $image ) : ImageData
+```
+
+Reads the **EXIF** block (through [`readExifProfile`](#readexifprofile)) and the **IPTC** block (through
+`iptcparse()`, of PHP):
+
+| Data | From |
+|---|---|
+| the position — latitude, longitude, altitude | EXIF, GPS directory; whole or not at all: a latitude beyond 90°, a longitude beyond 180°, or one without the other, give no position |
+| the date of the shot | EXIF, in ISO 8601, with its offset when the camera wrote it ([`exifDateTime`](#exifdatetime)) |
+| the camera — maker, model | EXIF |
+| the author, the copyright, the caption | the IPTC first, then the EXIF: the EXIF writes them in ASCII, the IPTC keeps the accents |
+| the keywords | IPTC only, each once |
+| the orientation, 1 to 8 | EXIF |
+
+A text is trimmed, an empty one is `null`; a text that is not UTF-8 is read as Latin-1, the encoding of older cameras
+and software. The image is not changed.
+
+### `ImageData`
+
+The value returned, read only: `latitude`, `longitude`, `altitude`, `dateCreated`, `make`, `model`, `author`,
+`copyright`, `caption`, `keywords` (a list), `orientation`. A missing or unreadable value is `null`.
+
+| Method | Returns |
+|---|---|
+| `hasLocation()` | whether the photo gives its position |
+| `isTurned()` | whether the photo lies on its side (orientation 5 to 8): its width and its height swap once upright |
+
+### `readExifProfile`
+
+```php
+readExifProfile( string $profile ) : array
+```
+
+Reads an EXIF block byte by byte — the main directory, then the ones of the photo and of the position it points to —,
+in both byte orders (`II`, `MM`), with or without its `Exif\0\0` header. Returns the entries by directory
+(`ExifDirectory`), then by number (`ExifTag`):
+
+```php
+$exif = readExifProfile( $image->getImageProfile( 'exif' ) ) ;
+
+$exif[ ExifDirectory::MAIN ][ ExifTag::MAKE ] ;        // 'Fictive'
+$exif[ ExifDirectory::GPS  ][ ExifTag::GPS_LATITUDE ] ; // [ 43.0 , 36.0 , 16.92 ]
+```
+
+> 💡 Imagick also gives the EXIF values as properties (`getImageProperties( 'exif:*' )`), but loses some on the way:
+> a byte comes out as a dot — an altitude above and one below the sea level read the same —, a character beyond
+> ASCII too.
+
+A text comes as a string without its ending NUL, a number as an int, a fraction as a float (`null` when its
+denominator is zero), several numbers as a list. An entry pointing outside the block, or of an unknown type, is left
+out: a damaged block gives what it can, never an error.
+
+### `exifDegrees`
+
+```php
+exifDegrees( mixed $value , mixed $side ) : ?float
+```
+
+Degrees, minutes, seconds and their side (`CompassPoint`) → decimal degrees; the south and the west are negative.
+`exifDegrees( [ 1.0 , 26.0 , 39.12 ] , 'W' )` returns `-1.4442`.
+
+### `exifDateTime`
+
+```php
+exifDateTime( mixed $date , mixed $offset = null ) : ?string
+```
+
+`'2026:05:14 10:32:07'` and `'+02:00'` → `'2026-05-14T10:32:07+02:00'`. A date that is no date (`0000:00:00
+00:00:00`, a 31st of February) returns `null`; an offset that is not `±HH:MM` is left out.
+
+---
+
+## Writing the data of a photo
+
+PHP reads an EXIF block (`exif_read_data()`) but writes none; it puts an IPTC block in a JPEG (`iptcembed()`) but does
+not make it. These two functions do the other half: write a caption, an author, a copyright in an image handed to a
+third party, fix a date, make a test photo.
+
+```php
+use oihana\files\enums\ExifTag ;
+use oihana\files\enums\IptcTag ;
+use oihana\files\images\ExifEntry ;
+
+use function oihana\files\images\buildExifProfile ;
+use function oihana\files\images\buildIptcBlock ;
+
+$image->profileImage( 'exif' , buildExifProfile
+(
+    main  : [ ExifEntry::text( ExifTag::ARTIST , 'Jane Doe' ) ] ,
+    photo : [ ExifEntry::text( ExifTag::DATE_TIME_ORIGINAL , '2026:05:14 10:32:07' ) ] ,
+)) ;
+
+$jpeg = iptcembed( buildIptcBlock( [ IptcTag::CAPTION => 'North front' , IptcTag::KEYWORDS => [ 'cladding' ] ] ) , '/var/uploads/photo.jpg' ) ;
+```
+
+### `ExifEntry`
+
+One entry of an EXIF block: its number (`ExifTag`), its type (`ExifType`), its values. Three constructors:
+`ExifEntry::text( $tag , $text )`, `ExifEntry::numbers( $tag , $type , [ … ] )` (bytes, shorts, longs, signed longs),
+`ExifEntry::fractions( $tag , [ [ numerator , denominator ] , … ] , $signed )`.
+
+An entry is **checked when made** — a number from 0 to 65535, a known type, a text without NUL, numbers within their
+type, no zero denominator, at least one value — and refused with an `InvalidArgumentException`: a block is never
+written false.
+
+### `buildExifProfile`
+
+```php
+buildExifProfile( array $main , array $photo = [] , array $gps = [] , bool $littleEndian = false ) : string
+```
+
+Writes the block [`readExifProfile`](#readexifprofile) reads back: its `Exif\0\0` header, then the TIFF bytes, in
+`MM` or `II`. The places of the directories of the photo and of the position are written by the function; an empty
+directory is not written; the entries are written in the order of their numbers, as the TIFF asks.
+
+Refuses a number given twice in a directory, a main directory giving the places of the others itself, a block of
+more than 65 533 bytes (the limit of a JPEG segment).
+
+> ⚠️ Put by `Imagick::profileImage( 'exif' , … )`, the block is kept in JPEG, PNG, WebP and HEIC — except **the
+> orientation**, which Imagick writes over from the one of the image: set it with `setImageOrientation()`.
+
+### `buildIptcBlock`
+
+```php
+buildIptcBlock( array $tags ) : string
+```
+
+The texts by tag (`IptcTag`, `<record>#<dataset>`), a list for a tag that repeats. The block announces **UTF-8**
+(`IptcTag::CODED_CHARACTER_SET`), so that accents are read back as accents — unless the tags already give their
+character set; `[ IptcTag::CODED_CHARACTER_SET => [] ]` announces none. The tags are written record by record.
+Refuses a malformed tag and a text of more than 32 767 bytes.
 
 ---
 

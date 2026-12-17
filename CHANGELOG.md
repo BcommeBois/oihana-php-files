@@ -14,6 +14,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- **What a photo tells of itself**, in `oihana\files\images`: `readImageData()` reads the position (latitude,
+  longitude, altitude), the date of the shot (ISO 8601, with its offset when the camera wrote it), the camera, the
+  author, the copyright, the caption, the keywords and the orientation, from the EXIF and IPTC blocks of an image —
+  only pinged, the pixels need not be decoded. It returns an `ImageData` (`hasLocation()`, `isTurned()`). The
+  position comes whole or not at all; the author, the copyright and the caption are taken from the IPTC first, which
+  keeps the accents the EXIF loses; a text that is not UTF-8 is read as Latin-1. `readExifProfile()` reads an EXIF
+  block byte by byte — its main, photo and GPS directories, in both byte orders —, where the properties of Imagick
+  lose a byte (an altitude below the sea reads as one above) and every character beyond ASCII; a damaged entry is left
+  out, never an error. `exifDegrees()` and `exifDateTime()` turn an EXIF coordinate and date into decimal degrees and
+  ISO 8601. The enumerations `ExifDirectory`, `ExifTag`, `ExifType`, `IptcTag` and `CompassPoint` name what is read.
+  Wiki: `images/` (« The data of the photo ») and `enums.md`.
+- **Writing the data of a photo**, the other half: PHP reads an EXIF block but writes none, and puts an IPTC block in
+  a JPEG without making it. `buildExifProfile()` writes the block `readExifProfile()` reads back — its main, photo and
+  GPS directories, in either byte order, the places of the directories written by itself, 65 533 bytes at most (a
+  JPEG segment) — from `ExifEntry` values (`text()`, `numbers()`, `fractions()`), each checked when made so that no
+  block is written false. `buildIptcBlock()` writes an IPTC block for `iptcembed()`, announcing UTF-8 so that accents
+  are read back. Put by `Imagick::profileImage()`, an EXIF block is kept in JPEG, PNG, WebP and HEIC, but for the
+  orientation, which Imagick writes over. `IptcTag` gains `CODED_CHARACTER_SET` and `UTF8`. Wiki: `images/`
+  (« Writing the data of a photo »).
 - **A storage of files by their hash**, in `oihana\files\storage`: the `Storage` interface (`put`, `has`, `open`,
   `size`, `path`, `delete`) and its first driver, `DiskStorage`. The key is the SHA-256 hash of the content, filed by
   `hashPath()` under two levels of directories (`ab/cd/abcd…`), without any extension and without any name coming

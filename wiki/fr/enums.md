@@ -188,6 +188,20 @@ Utilisé comme **clé** dans les mappings format → MIME, notamment par [`getIm
 (l'appareil, la date, souvent la position), `icc` (le profil de couleur), `iptc` (légende, auteur), `xmp` (données
 étendues, qui peuvent répéter la position). Utilisé par [`stripImageMetadata`](images/README.md#stripimagemetadata).
 
+### `ExifDirectory`, `ExifTag`, `ExifType`, `IptcTag`, `CompassPoint`
+
+Les noms de ce que lit [`readImageData`](images/README.md#readimagedata) et qu'écrivent
+[`buildExifProfile`](images/README.md#buildexifprofile) et [`buildIptcBlock`](images/README.md#buildiptcblock) :
+
+- `ExifDirectory` — les **3 répertoires** d'un bloc EXIF, tels que [`readExifProfile`](images/README.md#readexifprofile)
+  les nomme : `main`, `exif` (la photo), `gps` (la position) ;
+- `ExifTag` — les **16 numéros** d'entrée lus (`MAKE` = `0x010F`, `GPS_LATITUDE` = `0x0002`…) ; un numéro ne vaut que
+  dans son répertoire ;
+- `ExifType` — les **8 types** de valeur d'une entrée (`ASCII`, `SHORT`, `RATIONAL`…) et `SIZES`, les octets de chacun ;
+- `IptcTag` — les **5 balises** IPTC, nommées comme `iptcparse()` les nomme : `1#090` (jeu de caractères), `2#025`
+  (mots-clés), `2#080` (auteur), `2#116` (droit d'auteur), `2#120` (légende) ; et `UTF8`, la valeur qui annonce l'UTF-8 ;
+- `CompassPoint` — les **4 côtés** d'une coordonnée : `N`, `S`, `E`, `W`.
+
 ### `FileSizeUnit`
 
 **6 symboles d'unité** binaires (base 1024), du plus petit au plus grand — `B`, `KB`, `MB`, `GB`, `TB`, `PB`.
