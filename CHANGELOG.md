@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- **A zip archive made while it is read**, in `oihana\files\archive\zip`: `ZipStream` gives an archive piece by
+  piece, never written on the disk nor held in memory, where `zip()` writes it whole in a file. An entry has the name
+  given and its content comes from any stream — a file, a `Storage` —, stored and not compressed, so that `size()` is
+  known before the first byte. A name that would leave the extraction directory is refused, and a content that is not
+  the size said, or changes while it is read, stops the archive. 4 GB and 65,534 entries at most (no ZIP64). Wiki:
+  `archive/zip.md` (« ZipStream »).
 - **Fitting an image into a box**, in `oihana\files\images`: `fitImage()` makes the whole image smaller until it
   holds in the box, its proportions kept (`ImageFit::CONTAIN`, the default), or fills the box and cuts the image
   around its center (`ImageFit::COVER`) — never making an image larger, by the Lanczos filter. `fitDimensions()` is

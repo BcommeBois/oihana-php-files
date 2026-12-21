@@ -3,7 +3,7 @@
 Le namespace `oihana\files\archive` rassemble deux boîtes à outils symétriques de fonctions standalone :
 
 - **`oihana\files\archive\tar`** — archives **tar** (avec ou sans compression `gzip` / `bzip2`), construites **et extraites** par le **GNU tar** du système quand il y en a un, et par **`PharData`** (`ext-phar`) sinon. Voir [comment une archive tar est construite, et extraite](tar-engine.md).
-- **`oihana\files\archive\zip`** — archives **zip**, basées sur **`ZipArchive`** (`ext-zip`).
+- **`oihana\files\archive\zip`** — archives **zip**, basées sur **`ZipArchive`** (`ext-zip`), sauf [`ZipStream`](zip.md#zipstream), qui l'écrit elle-même au fil de l'eau.
 
 Les deux APIs sont volontairement **parallèles** : `zip`/`unzip` reflètent `tar`/`untar`, `zipDirectory` reflète `tarDirectory`, etc.
 
@@ -11,7 +11,7 @@ Les deux APIs sont volontairement **parallèles** : `zip`/`unzip` reflètent `ta
 
 | Catégorie | tar (GNU tar, sinon `PharData`) | zip (`ZipArchive`) |
 |---|---|---|
-| **Création** | [`tar`](tar.md#tar), [`tarDirectory`](tar.md#tardirectory), [`tarBinary`](tar-engine.md) | [`zip`](zip.md#zip), [`zipDirectory`](zip.md#zipdirectory) |
+| **Création** | [`tar`](tar.md#tar), [`tarDirectory`](tar.md#tardirectory), [`tarBinary`](tar-engine.md) | [`zip`](zip.md#zip), [`zipDirectory`](zip.md#zipdirectory), [`ZipStream`](zip.md#zipstream) |
 | **Extraction** | [`untar`](untar.md#untar) | [`unzip`](unzip.md#unzip) |
 | **Inspection** | [`tarFileInfo`](tar.md#tarfileinfo), [`tarIsCompressed`](tar.md#tariscompressed), [`tarExcludesPath`](tar.md#tarexcludespath) | [`zipFileInfo`](zip.md#zipfileinfo) |
 | **Copie** | [`tarCopyScript`, `tarCopyOutcome`, `tarCopyMovedLine`](tar.md#copier-un-dossier-par-deux-tar) | — |

@@ -3,7 +3,7 @@
 The `oihana\files\archive` namespace bundles two symmetric toolkits of standalone functions:
 
 - **`oihana\files\archive\tar`** — **tar** archives (with or without `gzip` / `bzip2` compression), built **and extracted** by the system **GNU tar** where there is one, and by native **`PharData`** (`ext-phar`) otherwise. See [how a tar archive gets built, and extracted](tar-engine.md).
-- **`oihana\files\archive\zip`** — **zip** archives, built on native **`ZipArchive`** (`ext-zip`).
+- **`oihana\files\archive\zip`** — **zip** archives, built on native **`ZipArchive`** (`ext-zip`), but for [`ZipStream`](zip.md#zipstream), which writes it by itself as it is read.
 
 Both APIs are deliberately **parallel**: `zip`/`unzip` mirror `tar`/`untar`, `zipDirectory` mirrors `tarDirectory`, and so on.
 
@@ -11,7 +11,7 @@ Both APIs are deliberately **parallel**: `zip`/`unzip` mirror `tar`/`untar`, `zi
 
 | Category | tar (GNU tar, else `PharData`) | zip (`ZipArchive`) |
 |---|---|---|
-| **Creation** | [`tar`](tar.md#tar), [`tarDirectory`](tar.md#tardirectory), [`tarBinary`](tar-engine.md) | [`zip`](zip.md#zip), [`zipDirectory`](zip.md#zipdirectory) |
+| **Creation** | [`tar`](tar.md#tar), [`tarDirectory`](tar.md#tardirectory), [`tarBinary`](tar-engine.md) | [`zip`](zip.md#zip), [`zipDirectory`](zip.md#zipdirectory), [`ZipStream`](zip.md#zipstream) |
 | **Extraction** | [`untar`](untar.md#untar) | [`unzip`](unzip.md#unzip) |
 | **Inspection** | [`tarFileInfo`](tar.md#tarfileinfo), [`tarIsCompressed`](tar.md#tariscompressed), [`tarExcludesPath`](tar.md#tarexcludespath) | [`zipFileInfo`](zip.md#zipfileinfo) |
 | **Copy** | [`tarCopyScript`, `tarCopyOutcome`, `tarCopyMovedLine`](tar.md#copying-a-directory-through-two-tar) | — |

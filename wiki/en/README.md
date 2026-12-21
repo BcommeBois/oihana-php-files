@@ -75,7 +75,7 @@ For full details (options, enums, exception handling, contracts), see the table 
 - [How a tar gets built, and extracted](archive/tar-engine.md) — the system GNU tar where there is one, `PharData` otherwise, on writing as on extraction; why only GNU tar, and how to ask which engine is in place.
 - [Creating a tar](archive/tar.md) — `tar`, `tarDirectory`, `tarFileInfo`, compression `gz`/`bz2`/none, `tarIsCompressed`, `tarExcludesPath`, `tarCopyScript`, `tarCopyOutcome`, `tarCopyMovedLine`.
 - [Extracting a tar](archive/untar.md) — `untar`, `validateTarStructure`, `assertTar`, `hasTarExtension`, `hasTarMimeType`.
-- [Creating a zip](archive/zip.md) — `zip`, `zipDirectory`, `zipFileInfo`, DEFLATE/STORE compression.
+- [Creating a zip](archive/zip.md) — `zip`, `zipDirectory`, `zipFileInfo`, `ZipStream`, DEFLATE/STORE compression.
 - [Extracting a zip](archive/unzip.md) — `unzip` (Zip Slip + bomb guards + `keepPermissions`), `assertZip`, `hasZipExtension`, `hasZipMimeType`, `validateZipStructure`.
 
 ### Phar — [`phar/`](phar/)

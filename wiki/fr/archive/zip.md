@@ -1,12 +1,13 @@
 # Créer une archive zip
 
-Trois fonctions pour produire et inspecter des archives **zip**.
+Trois fonctions et une classe pour produire et inspecter des archives **zip**.
 
 - [`zip`](#zip) — création depuis fichiers et/ou dossiers (API principale).
 - [`zipDirectory`](#zipdirectory) — convenience pour un dossier unique avec filtres et metadata.
 - [`zipFileInfo`](#zipfileinfo) — inspection (validité, MIME, compression, count, taille).
+- [`ZipStream`](#zipstream) — archive envoyée au fil de l'eau, sans fichier sur le disque.
 
-> 💡 Implémentation basée sur **`ZipArchive`** natif (extension `ext-zip`). Contrairement à `tar` (qui passe par `PharData`), la compression est appliquée **par entrée** et l'archive est écrite sur disque au `close()`.
+> 💡 Les trois fonctions : implémentation basée sur **`ZipArchive`** natif (extension `ext-zip`). Contrairement à `tar` (qui passe par `PharData`), la compression est appliquée **par entrée** et l'archive est écrite sur disque au `close()`.
 
 > ℹ️ Pas d'équivalent à `tarIsCompressed` : un zip est un conteneur dont la compression se décide entrée par entrée — la notion « archive compressée ou non » n'a pas de sens global.
 
@@ -230,6 +231,46 @@ $info = zipFileInfo( '/bad/file.zip' ) ;
 // Mode strict : valide aussi la structure interne via validateZipStructure
 $info = zipFileInfo( '/archives/sample.zip' , strictMode: true ) ;
 ```
+
+---
+
+## `ZipStream`
+
+Une archive zip **faite pendant qu'on la lit** : donnée morceau par morceau, jamais écrite sur le disque ni gardée en mémoire. Là où [`zip`](#zip) écrit toute l'archive dans un fichier, celle-ci s'envoie au fil de l'eau : la réponse commence sans attendre la fin, et il n'y a rien à effacer si le lecteur s'en va.
+
+```php
+use oihana\files\archive\zip\ZipStream ;
+
+$zip = new ZipStream() ;
+
+$zip->addFile( 'Photos/deck.jpg' , fn() => $storage->open( $key ) , $storage->size( $key ) ) ;
+$zip->addFile( 'plan.pdf' , fn() => fopen( '/srv/plan.pdf' , 'rb' ) , filesize( '/srv/plan.pdf' ) ) ;
+$zip->addDirectory( 'Empty' ) ;
+
+header( 'Content-Type: application/zip' ) ;
+header( 'Content-Length: ' . $zip->size() ) ;
+
+foreach ( $zip->chunks() as $chunk )
+{
+    echo $chunk ;
+}
+```
+
+| Méthode | Effet |
+|---|---|
+| `addFile( $name , $open , $size , $modified )` | Ajoute un fichier. `$open` ouvre son contenu : un **nouveau** flux à chaque appel, lu depuis son début, puis fermé. Rien n'est lu avant `chunks()`. |
+| `addDirectory( $name , $modified )` | Ajoute un dossier. Ceux d'un fichier n'ont pas besoin de l'être : sert à garder un dossier vide. |
+| `chunks()` | Donne l'archive, morceau par morceau (un générateur). Elle peut être relue. |
+| `size()` | Son poids exact, connu avant le premier octet. |
+| `count()` | Le nombre d'entrées. |
+
+- **Le nom d'une entrée est celui qu'on lui donne**, quel que soit celui du fichier : le contenu peut venir d'un [stockage](../storage/README.md), où un fichier porte son empreinte pour nom.
+- **Les contenus ne sont pas compressés** : photos, vidéos et PDF le sont déjà, et le poids est ainsi connu d'avance.
+- **Chaque contenu est lu deux fois** : pour sa somme de contrôle, que le format place avant lui, puis pour être donné.
+- **Un nom qui sortirait du dossier d'extraction est refusé** (`InvalidArgumentException`) : absolu, avec `..`, une barre oblique inverse ou un caractère de contrôle, ou qui n'est pas en UTF-8. Un nom ne sert qu'une fois.
+- **Un contenu qui n'a pas le poids annoncé, ou qui change entre les deux lectures, arrête l'archive** par une `FileException`. Ce qui a déjà été donné n'est alors pas une archive : mieux vaut un envoi coupé qu'un fichier faux.
+- **Pas de ZIP64** : 4 Go et 65 534 entrées au plus. Au-delà, l'ajout est refusé.
+- La date d'une entrée est gardée telle qu'elle s'écrit, sans fuseau, à deux secondes près, à partir de 1980.
 
 ---
 
