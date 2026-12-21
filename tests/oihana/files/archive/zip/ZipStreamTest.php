@@ -129,6 +129,35 @@ final class ZipStreamTest extends TestCase
         $this->assertSame( $size , filesize( $this->write( $zip ) ) ) ;
     }
 
+    public function testAContentMayLeaveItsSizeOut() :void
+    {
+        $zip = new ZipStream()->addFile( 'known.txt' , self::text( 'content' ) , 7 ) ;
+
+        $this->assertNotNull( $zip->size() ) ;
+
+        $zip->addFile( 'made.txt' , self::text( 'made when its turn comes' ) )->addFile( 'last.txt' , self::text( 'last' ) , 4 ) ;
+
+        $this->assertNull( $zip->size() , 'one is not known' ) ;
+
+        $archive = new ZipArchive() ;
+
+        $this->assertTrue( $archive->open( $this->write( $zip ) , ZipArchive::CHECKCONS ) ) ;
+        $this->assertSame( 'made when its turn comes' , $archive->getFromName( 'made.txt' ) ) ;
+        $this->assertSame( 'last' , $archive->getFromName( 'last.txt' ) , 'what follows is in its place' ) ;
+
+        $archive->close() ;
+    }
+
+    public function testAContentWithoutASizeCannotMakeTheArchiveTooLarge() :void
+    {
+        $chunks = new ZipStream()->addFile( 'a.txt' , self::text( str_repeat( 'a' , 1000 ) ) )->addFile( 'b.bin' , self::text( '' ) , ZipStream::MAX_BYTES - 500 )->chunks() ;
+
+        $this->expectException( FileException::class ) ;
+        $this->expectExceptionMessage( 'cannot hold "a.txt"' ) ;
+
+        $chunks->current() ;
+    }
+
     public function testNothingIsOpenedBeforeItIsRead() :void
     {
         $opened = 0 ;

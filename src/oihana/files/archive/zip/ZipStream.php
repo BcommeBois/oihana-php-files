@@ -22,6 +22,8 @@ use oihana\files\exceptions\FileException ;
  *   a file, a {@see \oihana\files\storage\Storage}, or any stream.
  * - The contents are **stored, not compressed** : photos, videos and PDF already are. {@see size()} is therefore known
  *   before the first byte, for a `Content-Length`.
+ * - A content made only when its turn comes — a smaller copy of an image — may leave its size out : the archive starts
+ *   without waiting for it, and {@see size()} is then unknown.
  * - Each content is read **twice** : for its CRC-32, which comes before it in the archive, then to be given. The archive
  *   needs no trailing descriptor, which some readers refuse on a stored entry.
  * - A content that is not the size said, or that changes between the two readings, stops the archive : a
@@ -151,14 +153,19 @@ final class ZipStream implements Countable
     /**
      * The entries, by name.
      *
-     * @var array<string,array{name: string, open: (Closure():mixed)|null, size: int, time: int, date: int}>
+     * @var array<string,array{name: string, open: (Closure():mixed)|null, size: int|null, time: int, date: int}>
      */
     private array $entries = [] ;
 
     /**
-     * The bytes of the archive, so far.
+     * The bytes of the archive, so far : those of the contents without a size left out.
      */
     private int $size = self::END_LENGTH ;
+
+    /**
+     * Whether the size of every content is known.
+     */
+    private bool $sized = true ;
 
     /**
      * Adds a directory. The directories of a file need none : this one keeps a directory with nothing in it.
@@ -181,7 +188,7 @@ final class ZipStream implements Countable
      *
      * @param string                 $name     Its name in the archive, `/` between the directories.
      * @param Closure():mixed        $open     Opens its content : a new stream each time, read from its start, then closed.
-     * @param int                    $size     The bytes of its content.
+     * @param int|null               $size     The bytes of its content ; null when they are known only once it is opened.
      * @param DateTimeInterface|null $modified Its date ; now when null. An archive keeps the hour as it is written, without
      *                                         its timezone, to two seconds, from 1980 on.
      *
@@ -190,9 +197,9 @@ final class ZipStream implements Countable
      * @throws FileException            When the archive would be too large.
      * @throws InvalidArgumentException When the name is refused, or already taken, or the size negative.
      */
-    public function addFile( string $name , Closure $open , int $size , ?DateTimeInterface $modified = null ) :self
+    public function addFile( string $name , Closure $open , ?int $size = null , ?DateTimeInterface $modified = null ) :self
     {
-        if ( $size < 0 )
+        if ( $size !== null && $size < 0 )
         {
             throw new InvalidArgumentException( sprintf( 'The size of the entry "%s" is negative.' , $name ) ) ;
         }
@@ -205,17 +212,26 @@ final class ZipStream implements Countable
      *
      * @return Generator<int,string>
      *
-     * @throws FileException When a content cannot be read, is not of the size said, or changes while it is read. What was
-     *                       already given is then no archive.
+     * @throws FileException When a content cannot be read, is not of the size said, or changes while it is read, or when the
+     *                       contents without a size make the archive too large. What was already given is then no archive.
      */
     public function chunks() :Generator
     {
         $central = [] ;
         $offset  = 0 ;
+        $total   = $this->size ;
 
         foreach ( $this->entries as $entry )
         {
-            $crc    = $entry[ 'open' ] === null ? 0 : $this->checksum( $entry[ 'name' ] , $entry[ 'open' ] , $entry[ 'size' ] ) ;
+            [ $crc , $size ] = $entry[ 'open' ] === null ? [ 0 , 0 ] : self::checksum( $entry[ 'name' ] , $entry[ 'open' ] , $entry[ 'size' ] ) ;
+
+            $total += $entry[ 'size' ] === null ? $size : 0 ;
+
+            if ( $total > self::MAX_BYTES )
+            {
+                throw self::tooLarge( $entry[ 'name' ] ) ;
+            }
+
             $fields = pack
             (
                 'vvvvvVVVvv' ,
@@ -225,8 +241,8 @@ final class ZipStream implements Countable
                 $entry[ 'time' ] ,
                 $entry[ 'date' ] ,
                 $crc ,
-                $entry[ 'size' ] ,
-                $entry[ 'size' ] ,
+                $size ,
+                $size ,
                 strlen( $entry[ 'name' ] ) ,
                 0   // no extra field
             ) ;
@@ -235,7 +251,7 @@ final class ZipStream implements Countable
 
             if ( $entry[ 'open' ] !== null )
             {
-                yield from $this->content( $entry[ 'name' ] , $entry[ 'open' ] , $entry[ 'size' ] , $crc ) ;
+                yield from $this->content( $entry[ 'name' ] , $entry[ 'open' ] , $size , $crc ) ;
             }
 
             $central[] = pack( 'Vv' , self::SIGNATURE_CENTRAL , self::MADE_BY )
@@ -243,7 +259,7 @@ final class ZipStream implements Countable
                        . pack( 'vvvVV' , 0 , 0 , 0 , $entry[ 'open' ] === null ? self::ATTRIBUTES_DIRECTORY : self::ATTRIBUTES_FILE , $offset )
                        . $entry[ 'name' ] ;
 
-            $offset += self::LOCAL_LENGTH + strlen( $entry[ 'name' ] ) + $entry[ 'size' ] ;
+            $offset += self::LOCAL_LENGTH + strlen( $entry[ 'name' ] ) + $size ;
         }
 
         $directory = implode( Char::EMPTY , $central ) ;
@@ -265,11 +281,11 @@ final class ZipStream implements Countable
     /**
      * The bytes of the whole archive, known before it is read.
      *
-     * @return int
+     * @return int|null Null when a content was added without its size.
      */
-    public function size() :int
+    public function size() :?int
     {
-        return $this->size ;
+        return $this->sized ? $this->size : null ;
     }
 
     /**
@@ -278,7 +294,7 @@ final class ZipStream implements Countable
      * @param string                   $name      Its name, without a trailing slash.
      * @param bool                     $directory Whether it is a directory.
      * @param (Closure():mixed)|null   $open      Opens its content ; null for a directory.
-     * @param int                      $size      The bytes of its content.
+     * @param int|null                 $size      The bytes of its content ; null when they are not known yet.
      * @param DateTimeInterface|null   $modified  Its date ; now when null.
      *
      * @return $this
@@ -286,7 +302,7 @@ final class ZipStream implements Countable
      * @throws FileException
      * @throws InvalidArgumentException
      */
-    private function add( string $name , bool $directory , ?Closure $open , int $size , ?DateTimeInterface $modified ) :self
+    private function add( string $name , bool $directory , ?Closure $open , ?int $size , ?DateTimeInterface $modified ) :self
     {
         self::assertName( $name ) ;
 
@@ -296,17 +312,18 @@ final class ZipStream implements Countable
         }
 
         $written = $directory ? $name . Char::SLASH : $name ;
-        $total   = $this->size + self::LOCAL_LENGTH + self::CENTRAL_LENGTH + 2 * strlen( $written ) + $size ;
+        $total   = $this->size + self::LOCAL_LENGTH + self::CENTRAL_LENGTH + 2 * strlen( $written ) + ( $size ?? 0 ) ;
 
         if ( $total > self::MAX_BYTES || count( $this->entries ) >= self::MAX_ENTRIES )
         {
-            throw new FileException( sprintf( 'The archive cannot hold "%s" : %d bytes and %d entries at most.' , $name , self::MAX_BYTES , self::MAX_ENTRIES ) ) ;
+            throw self::tooLarge( $name ) ;
         }
 
         [ $time , $date ] = self::moment( $modified ?? new DateTimeImmutable() ) ;
 
         $this->entries[ $name ] = [ 'name' => $written , 'open' => $open , 'size' => $size , 'time' => $time , 'date' => $date ] ;
         $this->size             = $total ;
+        $this->sized            = $this->sized && $size !== null ;
 
         return $this ;
     }
@@ -335,17 +352,17 @@ final class ZipStream implements Countable
     }
 
     /**
-     * Reads the CRC-32 of a content.
+     * Reads the CRC-32 of a content, and its size.
      *
      * @param string          $name The name of the entry.
      * @param Closure():mixed $open Opens its content.
-     * @param int             $size The bytes it must have.
+     * @param int|null        $size The bytes it must have ; null when they are not known yet.
      *
-     * @return int
+     * @return array{0: int, 1: int} The CRC-32, then the bytes read.
      *
      * @throws FileException When it cannot be read, or is not of that size.
      */
-    private function checksum( string $name , Closure $open , int $size ) :int
+    private static function checksum( string $name , Closure $open , ?int $size ) :array
     {
         $stream = self::stream( $name , $open ) ;
 
@@ -359,12 +376,12 @@ final class ZipStream implements Countable
             fclose( $stream ) ;
         }
 
-        if ( $read !== $size )
+        if ( $size !== null && $read !== $size )
         {
             throw new FileException( sprintf( 'The content of the entry "%s" has %d bytes, not %d.' , $name , $read , $size ) ) ;
         }
 
-        return (int) hexdec( hash_final( $hash ) ) ;
+        return [ (int) hexdec( hash_final( $hash ) ) , $read ] ;
     }
 
     /**
@@ -454,5 +471,17 @@ final class ZipStream implements Countable
         }
 
         return $stream ;
+    }
+
+    /**
+     * Makes the error of an archive that is too large.
+     *
+     * @param string $name The name of the entry it cannot hold.
+     *
+     * @return FileException
+     */
+    private static function tooLarge( string $name ) :FileException
+    {
+        return new FileException( sprintf( 'The archive cannot hold "%s" : %d bytes and %d entries at most.' , $name , self::MAX_BYTES , self::MAX_ENTRIES ) ) ;
     }
 }

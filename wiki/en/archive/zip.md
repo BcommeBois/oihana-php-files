@@ -261,11 +261,12 @@ foreach ( $zip->chunks() as $chunk )
 | `addFile( $name , $open , $size , $modified )` | Adds a file. `$open` opens its content: a **new** stream each time, read from its start, then closed. Nothing is read before `chunks()`. |
 | `addDirectory( $name , $modified )` | Adds a directory. Those of a file need none: it keeps an empty directory. |
 | `chunks()` | Gives the archive, piece by piece (a generator). It may be read again. |
-| `size()` | Its exact size, known before the first byte. |
+| `size()` | Its exact size, known before the first byte; `null` once a content is added without its own. |
 | `count()` | The number of entries. |
 
 - **The name of an entry is the one given**, whatever that of the file: the content may come from a [storage](../storage/README.md), where a file is named after its hash.
 - **The contents are not compressed**: photos, videos and PDF already are, and the size is thus known beforehand.
+- **A content may leave its size out** (`$size` is `null`): one made only when its turn comes, as the copy of an image. The archive starts without waiting for it; it cannot tell its own size then.
 - **Each content is read twice**: for its checksum, which the format places before it, then to be given.
 - **A name that would leave the extraction directory is refused** (`InvalidArgumentException`): absolute, with `..`, a backslash or a control character, or not in UTF-8. A name is used once.
 - **A content that has not the size said, or that changes between the two readings, stops the archive** with a `FileException`. What was already given is then no archive: a response cut short is better than a wrong file.

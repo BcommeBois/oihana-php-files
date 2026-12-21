@@ -261,11 +261,12 @@ foreach ( $zip->chunks() as $chunk )
 | `addFile( $name , $open , $size , $modified )` | Ajoute un fichier. `$open` ouvre son contenu : un **nouveau** flux à chaque appel, lu depuis son début, puis fermé. Rien n'est lu avant `chunks()`. |
 | `addDirectory( $name , $modified )` | Ajoute un dossier. Ceux d'un fichier n'ont pas besoin de l'être : sert à garder un dossier vide. |
 | `chunks()` | Donne l'archive, morceau par morceau (un générateur). Elle peut être relue. |
-| `size()` | Son poids exact, connu avant le premier octet. |
+| `size()` | Son poids exact, connu avant le premier octet ; `null` dès qu'un contenu est ajouté sans le sien. |
 | `count()` | Le nombre d'entrées. |
 
 - **Le nom d'une entrée est celui qu'on lui donne**, quel que soit celui du fichier : le contenu peut venir d'un [stockage](../storage/README.md), où un fichier porte son empreinte pour nom.
 - **Les contenus ne sont pas compressés** : photos, vidéos et PDF le sont déjà, et le poids est ainsi connu d'avance.
+- **Un contenu peut taire son poids** (`$size` à `null`) : celui qui n'est fabriqué qu'à son tour, comme la copie d'une image. L'archive commence sans l'attendre ; elle ne peut alors pas annoncer son propre poids.
 - **Chaque contenu est lu deux fois** : pour sa somme de contrôle, que le format place avant lui, puis pour être donné.
 - **Un nom qui sortirait du dossier d'extraction est refusé** (`InvalidArgumentException`) : absolu, avec `..`, une barre oblique inverse ou un caractère de contrôle, ou qui n'est pas en UTF-8. Un nom ne sert qu'une fois.
 - **Un contenu qui n'a pas le poids annoncé, ou qui change entre les deux lectures, arrête l'archive** par une `FileException`. Ce qui a déjà été donné n'est alors pas une archive : mieux vaut un envoi coupé qu'un fichier faux.
