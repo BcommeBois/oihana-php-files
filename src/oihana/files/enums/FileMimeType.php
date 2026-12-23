@@ -72,7 +72,8 @@ class FileMimeType
     public const string HTML     = 'text/html' ;
     public const array  JS       = [ 'application/javascript', 'text/javascript' ] ;
     public const string JSON     = 'application/json' ;
-    public const string MD       = 'text/markdown' ;  // RFC 7763
+    public const string MARKDOWN = 'text/markdown' ;  // RFC 7763
+    public const string MD       = 'text/markdown' ;
     public const array  PHP      = [ 'application/x-php' , 'application/x-httpd-php' , 'application/x-httpd-php-source' , 'text/php' , 'text/x-php' , 'application/php' ];
     public const string TOML     = 'application/toml' ;  // draft (IETF)
     public const string XML      = 'application/xml' ;

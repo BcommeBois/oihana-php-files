@@ -22,13 +22,14 @@ final class NormalizeMimeTypeTest extends TestCase
     }
 
     /**
-     * The names finfo reports for a WAV, a raw AAC stream and an XML document, where the
+     * The names finfo reports for a WAV, a raw AAC stream, an RTF and an XML document, where the
      * catalogue knows another one.
      */
     public function testAnAliasReportedByFinfoBecomesItsReferenceName() :void
     {
         $this->assertSame( FileMimeType::WAV , normalizeMimeType( 'audio/x-wav'         ) ) ;
         $this->assertSame( FileMimeType::AAC , normalizeMimeType( 'audio/x-hx-aac-adts' ) ) ;
+        $this->assertSame( FileMimeType::RTF , normalizeMimeType( 'text/rtf'            ) ) ;
         $this->assertSame( FileMimeType::XML , normalizeMimeType( 'text/xml'            ) ) ;
     }
 

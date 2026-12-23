@@ -41,7 +41,7 @@ FileMimeType::AI ;   // ['application/postscript', 'application/illustrator']
 Utility methods (inherited from `ConstantsTrait`): `getAll()`, `enum()`, etc.
 
 `FileMimeType::getExtension( $mimeType )` returns the extension of a type, or the sorted list when the
-format has several (`image/jpeg` → `['.jpeg', '.jpg']`). The type is normalized first
+format has several (`image/jpeg` → `['.jpeg', '.jpg']`, `text/markdown` → `['.markdown', '.md']`). The type is normalized first
 ([`normalizeMimeType`](files/mime.md#normalizemimetype)): case and parameters do not count, and an alias
 finds the extension of its format (`audio/x-wav` → `.wav`, `text/xml` → `.xml`).
 `application/octet-stream` — what `finfo` reports for a content it does not recognize — returns `null`: no
@@ -58,6 +58,7 @@ constant of a class using `ConstantsTrait` is read as a type.
 |---|---|---|
 | `audio/x-wav` | `audio/wav` | reported by `finfo` (measured, PHP 8.4) |
 | `audio/x-hx-aac-adts` | `audio/aac` | reported by `finfo` (measured) |
+| `text/rtf` | `application/rtf` | reported by `finfo` (measured) |
 | `text/xml` | `application/xml` | reported by `finfo` (measured) |
 | `audio/webm` | `video/webm` | declared by browsers for a voice recording; `finfo` reports `video/webm` for the same container |
 | `audio/wave`, `audio/vnd.wave` | `audio/wav` | older names |
@@ -67,6 +68,8 @@ constant of a class using `ConstantsTrait` is read as a type.
 | `application/x-gzip` | `application/gzip` | older name |
 
 `MimeTypeAlias::UNKNOWN_BINARY` is `application/octet-stream`, the type of an unrecognized content.
+`MimeTypeAlias::BINARY_ENCODING` is `binary`, the encoding `finfo` reports for a content that is not text:
+[`isTextFile`](files/mime.md#istextfile) reads it.
 
 ### `ImageMimeType`
 

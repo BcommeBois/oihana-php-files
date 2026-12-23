@@ -11,9 +11,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - `getImageMimeType()` lives in `oihana\files\images`, beside the other functions of its folder: it had no
   namespace, so it was a global function, and the PHPDoc of `getMimeType()` already named it
   `images\getImageMimeType()`. A caller imports it with `use function oihana\files\images\getImageMimeType;`.
+- `FileMimeType::getExtension( 'text/markdown' )` returns the list `['.markdown', '.md']`, where it returned `'.md'`:
+  the format has two extensions, as JPEG has. A caller that wants one name for a new file chooses `.md` itself.
 
 ### Added
 
+- `isTextFile()`: whether the content of a file is text, whatever its format, from the encoding `finfo` reads. A
+  Markdown that holds an example of code is often reported as a script or a page: the type `finfo` gives does not tell
+  such a file from an image or an archive, its encoding does. An RTF, an SVG and some PDF files are text too, and only
+  the start of the file is read. `MimeTypeAlias::BINARY_ENCODING` names what `finfo` reports for the rest. Wiki:
+  `files/mime.md`.
+- `FileExtension::MARKDOWN` and `FileMimeType::MARKDOWN`: `.markdown`, the other extension of a Markdown, tells
+  `text/markdown` as `.md` does — it told nothing.
 - **A zip archive made while it is read**, in `oihana\files\archive\zip`: `ZipStream` gives an archive piece by
   piece, never written on the disk nor held in memory, where `zip()` writes it whole in a file. An entry has the name
   given and its content comes from any stream — a file, a `Storage` —, stored and not compressed, so that `size()` is
@@ -79,6 +88,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 - Static analysis: `composer phpstan` holds `src/` at level `max` (`phpstan.neon`). The 242 errors present when it
   was set up are frozen in `phpstan-baseline.neon` (`composer phpstan:baseline` regenerates it), so only a new
   error fails it. The folder of the images has none: `getImageMimeType()` declares the type of its formats.
+
+### Fixed
+
+- An RTF is known under the type `finfo` reports for it, `text/rtf`: `MimeTypeAlias` brings it back to
+  `application/rtf`, the name of `FileMimeType::RTF`. `validateMimeType()` and `matchesMimeType()` refused every RTF
+  against a list naming `application/rtf`, and `FileMimeType::getExtension( 'text/rtf' )` found no extension.
 
 ## [1.7.0] - 2026-12-11
 

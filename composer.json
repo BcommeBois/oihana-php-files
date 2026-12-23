@@ -166,6 +166,7 @@
             "src/oihana/files/isSymlink.php",
             "src/oihana/files/isMac.php",
             "src/oihana/files/isOtherOS.php",
+            "src/oihana/files/isTextFile.php",
             "src/oihana/files/isWindows.php",
             "src/oihana/files/makeDirectory.php",
             "src/oihana/files/makeFile.php",

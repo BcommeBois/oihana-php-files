@@ -32,6 +32,7 @@ class MimeTypeAlias
         // Reported by finfo for these formats (measured on PHP 8.4, fileinfo 8.4).
         'audio/x-hx-aac-adts' => FileMimeType::AAC ,
         'audio/x-wav'         => FileMimeType::WAV ,
+        'text/rtf'            => FileMimeType::RTF ,
         'text/xml'            => FileMimeType::XML ,
 
         // Declared by browsers for a voice recording : finfo reports `video/webm` for the same
@@ -46,6 +47,11 @@ class MimeTypeAlias
         'audio/x-flac'        => FileMimeType::FLAC ,
         'image/x-ms-bmp'      => FileMimeType::BMP  ,
     ] ;
+
+    /**
+     * The encoding `finfo` reports for a content that is not text, or that holds nothing.
+     */
+    public const string BINARY_ENCODING = 'binary' ;
 
     /**
      * The type `finfo` reports for a content it does not recognize : bytes, with no format to tell.

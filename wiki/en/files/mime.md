@@ -1,12 +1,14 @@
 # MIME and validation
 
-Five functions to detect, compare and validate MIME types of files.
+Seven functions to detect, compare and validate MIME types of files.
 
 - [`getMimeType`](#getmimetype) — detection primitive: returns a file's raw MIME or `null` (**never throws**).
+- [`isTextFile`](#istextfile) — tells whether the content of a file is text, whatever its format (**returns a `bool`**).
 - [`normalizeMimeType`](#normalizemimetype) — brings a type name back to the reference name of its format (`audio/x-wav` → `audio/wav`).
 - [`validateMimeType`](#validatemimetype) — checks that a file's MIME is in an allowed list (**throws** otherwise).
 - [`hasMimeType`](#hasmimetype) — tests whether a file's MIME matches a list (**returns a `bool`**, partial match).
 - [`getImageMimeType`](#getimagemimetype) — resolves and validates an image's MIME with format/MIME mapping.
+- [`matchesMimeType`](#matchesmimetype) — compares an already detected type to a list, wildcards included (`image/*`).
 
 > 💡 These functions rely on the PHP **`ext-fileinfo`** extension (required by `oihana/php-files`). For the typed MIME catalogue, see [enums.md](../enums.md) (`FileMimeType`, `ImageMimeType`, `AudioMimeType`, `VideoMimeType`).
 
@@ -37,6 +39,39 @@ getMimeType( '/uploads'             ) ; // null (directory)
 
 ---
 
+## `isTextFile`
+
+```php
+isTextFile( string $file ) : bool
+```
+
+Tells whether the content of a file is **text**, whatever its format: a note, a CSV, a script, a page. `finfo` reads
+the encoding of the content, and reports `binary` for what is not text.
+
+```php
+use function oihana\files\isTextFile;
+
+isTextFile( '/uploads/notes.md'  ) ; // true
+isTextFile( '/uploads/logo.svg'  ) ; // true — an image, written in text
+isTextFile( '/uploads/photo.jpg' ) ; // false
+isTextFile( '/uploads/missing'   ) ; // false
+```
+
+**What it is for.** `getMimeType()` is often wrong about a text: a Markdown that holds an example of code may be read as
+`application/javascript` or `text/html`. `isTextFile()` answers another, safer question: is there only text in this
+file?
+
+Good to know:
+
+- ASCII, UTF-8, UTF-16 with its byte order mark and the older encodings (Latin-1, Windows-1252) are text;
+- an RTF, an SVG and some PDF files are written in text: the answer is `true`. To know the format, use
+  [`getMimeType`](#getmimetype);
+- an empty file has no encoding: the answer is `false`;
+- only the start of the file is read (64 KiB, measured with PHP 8.4). A text followed by binary bytes further on is
+  still told a text.
+
+---
+
 ## `normalizeMimeType`
 
 ```php
@@ -49,7 +84,8 @@ Brings a type name back to the **reference name of its format**: lower-cased, pa
 the table does not list comes back cleaned, unchanged otherwise.
 
 **Why.** A format often carries several names: `finfo` reports `audio/x-wav` for a WAV where the
-catalogue knows `audio/wav`, and `text/xml` for an XML document where it knows `application/xml`. Read as
+catalogue knows `audio/wav`, `text/xml` for an XML document where it knows `application/xml`, and `text/rtf` for an
+RTF where it knows `application/rtf`. Read as
 different strings, the same file got no extension (`FileMimeType::getExtension()`) and was **refused** by
 `validateMimeType()` against a list naming the format the other way.
 
@@ -314,6 +350,7 @@ understands wildcards and returns a boolean — the caller chooses its error.
 | Function             | MIME detection      | Whitelist | Format→MIME mapping | Throws |
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | No | No | Never (`?string`) |
+| `isTextFile`         | — (the encoding, by `finfo_*`) | No | No | Never (`bool`) |
 | `normalizeMimeType`  | — (a type name) | No | Alias → reference name | Never (`string`) |
 | `validateMimeType`   | `mime_content_type` | Yes (mandatory, normalized names) | No | If not in list |
 | `hasMimeType`        | `getMimeType` | Yes (partial match) | No | Never (`bool`) |

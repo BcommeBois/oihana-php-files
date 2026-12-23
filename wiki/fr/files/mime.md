@@ -1,12 +1,14 @@
 # MIME et validation
 
-Cinq fonctions pour détecter, comparer et valider les types MIME des fichiers.
+Sept fonctions pour détecter, comparer et valider les types MIME des fichiers.
 
 - [`getMimeType`](#getmimetype) — primitive de détection : retourne le MIME brut d'un fichier ou `null` (**ne lève jamais**).
+- [`isTextFile`](#istextfile) — dit si le contenu d'un fichier est du texte, quel que soit son format (**retourne un `bool`**).
 - [`normalizeMimeType`](#normalizemimetype) — ramène un nom de type au nom de référence de son format (`audio/x-wav` → `audio/wav`).
 - [`validateMimeType`](#validatemimetype) — vérifie que le MIME d'un fichier figure dans une liste autorisée (**lève** si non).
 - [`hasMimeType`](#hasmimetype) — teste si le MIME d'un fichier correspond à une liste (**retourne un `bool`**, match partiel).
 - [`getImageMimeType`](#getimagemimetype) — résout et valide le MIME d'une image avec mapping format/MIME.
+- [`matchesMimeType`](#matchesmimetype) — compare un type déjà détecté à une liste, jokers compris (`image/*`).
 
 > 💡 Ces fonctions s'appuient sur l'extension PHP **`ext-fileinfo`** (requise par `oihana/php-files`). Pour le catalogue typé des MIME, voir [enums.md](../enums.md) (`FileMimeType`, `ImageMimeType`, `AudioMimeType`, `VideoMimeType`).
 
@@ -37,6 +39,39 @@ getMimeType( '/uploads'             ) ; // null (dossier)
 
 ---
 
+## `isTextFile`
+
+```php
+isTextFile( string $file ) : bool
+```
+
+Dit si le contenu d'un fichier est du **texte**, quel que soit son format : une note, un CSV, un script, une page.
+`finfo` lit l'encodage du contenu et répond `binary` quand ce n'est pas du texte.
+
+```php
+use function oihana\files\isTextFile;
+
+isTextFile( '/uploads/notes.md'  ) ; // true
+isTextFile( '/uploads/logo.svg'  ) ; // true — une image, écrite en texte
+isTextFile( '/uploads/photo.jpg' ) ; // false
+isTextFile( '/uploads/missing'   ) ; // false
+```
+
+**À quoi elle sert.** `getMimeType()` se trompe souvent sur un texte : un Markdown qui contient un exemple de code peut
+être lu `application/javascript` ou `text/html`. `isTextFile()` répond à une autre question, plus sûre : y a-t-il
+seulement du texte dans ce fichier ?
+
+À savoir :
+
+- l'ASCII, l'UTF-8, l'UTF-16 avec sa marque d'ordre et les anciens encodages (Latin-1, Windows-1252) sont du texte ;
+- un RTF, un SVG et certains PDF sont écrits en texte : la réponse est `true`. Pour connaître le format, utiliser
+  [`getMimeType`](#getmimetype) ;
+- un fichier vide n'a pas d'encodage : la réponse est `false` ;
+- seul le début du fichier est lu (64 Kio, mesuré avec PHP 8.4). Un texte suivi d'octets binaires plus loin est encore
+  pris pour du texte.
+
+---
+
 ## `normalizeMimeType`
 
 ```php
@@ -49,7 +84,8 @@ Ramène un nom de type au **nom de référence de son format** : minuscules, par
 absent de la table revient nettoyé, inchangé sinon.
 
 **Pourquoi.** Un même format porte souvent plusieurs noms : `finfo` répond `audio/x-wav` pour un WAV, quand
-le catalogue connaît `audio/wav` ; `text/xml` pour un XML, quand il connaît `application/xml`. Lus comme
+le catalogue connaît `audio/wav` ; `text/xml` pour un XML, quand il connaît `application/xml` ; `text/rtf` pour un
+RTF, quand il connaît `application/rtf`. Lus comme
 des chaînes différentes, le même fichier n'avait pas d'extension (`FileMimeType::getExtension()`) et était
 **refusé** par `validateMimeType()` face à une liste qui nomme le format autrement.
 
@@ -314,6 +350,7 @@ noms, comprend les jokers et rend un booléen — l'appelant choisit son erreur.
 | Fonction             | Détection MIME      | Whitelist | Mapping format→MIME | Lève exception |
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | Non | Non | Jamais (`?string`) |
+| `isTextFile`         | — (l'encodage, par `finfo_*`) | Non | Non | Jamais (`bool`) |
 | `normalizeMimeType`  | — (un nom de type) | Non | Alias → nom de référence | Jamais (`string`) |
 | `validateMimeType`   | `mime_content_type` | Oui (obligatoire, noms normalisés) | Non | Si pas dans liste |
 | `hasMimeType`        | `getMimeType` | Oui (match partiel) | Non | Jamais (`bool`) |

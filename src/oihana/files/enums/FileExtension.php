@@ -105,6 +105,7 @@ class FileExtension
     public const string HTML     = '.html';
     public const string JS       = '.js';
     public const string JSON     = '.json';
+    public const string MARKDOWN = '.markdown';
     public const string MD       = '.md';
     public const string PHP      = '.php';
     public const string SQL      = '.sql';

@@ -72,6 +72,16 @@ class FileMimeTypeTest extends TestCase
     }
 
     /**
+     * A Markdown is written under two extensions, and both tell its type.
+     */
+    public function testAMarkdownHasTwoExtensions()
+    {
+        $this->assertSame( [ '.markdown' , '.md' ] , FileMimeType::getExtension( FileMimeType::MD ) );
+        $this->assertSame( FileMimeType::MD , FileMimeType::getFromExtension( '.markdown' ) );
+        $this->assertSame( FileMimeType::MD , FileMimeType::getFromExtension( '.md'       ) );
+    }
+
+    /**
      * `application/octet-stream` is what finfo reports for a content it does not recognize :
      * no extension can be told from it, though `.app`, `.db`, `.enc` and `.tar.gz.enc` are
      * declared with it, having no type of their own.
@@ -83,11 +93,12 @@ class FileMimeTypeTest extends TestCase
     }
 
     /**
-     * The names finfo reports for a WAV and an XML document find the extension of their format.
+     * The names finfo reports for a WAV, an RTF and an XML document find the extension of their format.
      */
     public function testGetExtensionReadsTheAliasOfAFormat()
     {
         $this->assertEquals( FileExtension::WAV , FileMimeType::getExtension( 'audio/x-wav' ) );
+        $this->assertEquals( FileExtension::RTF , FileMimeType::getExtension( 'text/rtf'    ) );
         $this->assertEquals( FileExtension::XML , FileMimeType::getExtension( 'text/xml'    ) );
         $this->assertEquals( FileExtension::AAC , FileMimeType::getExtension( 'audio/x-hx-aac-adts' ) );
     }

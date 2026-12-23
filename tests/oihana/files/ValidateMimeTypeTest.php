@@ -366,6 +366,19 @@ class ValidateMimeTypeTest extends TestCase
     }
 
     /**
+     * finfo reports `text/rtf` for an RTF : a list naming the format `application/rtf` accepts it.
+     * @throws FileException
+     */
+    public function testValidateMimeTypeAcceptsAnRtf(): void
+    {
+        $file = $this->createTempFile( "{\\rtf1\\ansi Hello}\n" , '.rtf' ) ;
+
+        $this->assertSame( 'text/rtf' , mime_content_type( $file ) ) ;
+
+        validateMimeType( $file , [ FileMimeType::RTF ] ) ;
+    }
+
+    /**
      * Normalizing only brings the names of one format together : another format is still refused,
      * and the message quotes the type as finfo reported it.
      */
