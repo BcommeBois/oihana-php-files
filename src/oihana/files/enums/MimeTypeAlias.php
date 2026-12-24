@@ -31,13 +31,11 @@ class MimeTypeAlias
     [
         // Reported by finfo for these formats (measured on PHP 8.4, fileinfo 8.4).
         'audio/x-hx-aac-adts' => FileMimeType::AAC ,
+        'audio/x-m4a'         => FileMimeType::M4A[ 0 ] ,
         'audio/x-wav'         => FileMimeType::WAV ,
         'text/rtf'            => FileMimeType::RTF ,
         'text/xml'            => FileMimeType::XML ,
-
-        // Declared by browsers for a voice recording : finfo reports `video/webm` for the same
-        // container, which holds sound only or sound and pictures alike.
-        'audio/webm'          => FileMimeType::WEBM ,
+        'video/x-m4v'         => FileMimeType::MP4 ,
 
         // Older names, still reported by some magic databases or declared by some clients.
         'application/x-gzip'  => FileMimeType::GZ   ,
@@ -52,6 +50,17 @@ class MimeTypeAlias
      * The encoding `finfo` reports for a content that is not text, or that holds nothing.
      */
     public const string BINARY_ENCODING = 'binary' ;
+
+    /**
+     * The types that share the extension of another : a sound written in the container of a video. They are two types —
+     * a film never passes for a sound —, saved under the same name of file.
+     *
+     * @var array<string, string>
+     */
+    public const array SAME_EXTENSION =
+    [
+        FileMimeType::WEBM_AUDIO => FileMimeType::WEBM ,
+    ] ;
 
     /**
      * The type `finfo` reports for a content it does not recognize : bytes, with no format to tell.

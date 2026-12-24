@@ -124,7 +124,8 @@ class FileMimeType
      * count, and an alias reported by `finfo` finds the extension of its format (`audio/x-wav`
      * gives `.wav`, `text/xml` gives `.xml`). `application/octet-stream` — the type `finfo` reports
      * for a content it does not recognize — gives `null` : no extension can be told from it, though
-     * several formats without a type of their own (`.db`, `.enc`…) are declared with it.
+     * several formats without a type of their own (`.db`, `.enc`…) are declared with it. `audio/webm` gives `.webm`, as
+     * `video/webm` does ({@see MimeTypeAlias::SAME_EXTENSION}) ; the extension alone tells the video.
      *
      * @param string $mimeType The MIME type to evaluate.
      *
@@ -139,6 +140,8 @@ class FileMimeType
         {
             return null ;
         }
+
+        $mimeType = MimeTypeAlias::SAME_EXTENSION[ $mimeType ] ?? $mimeType ;
 
         if ( static::$EXTENSIONS === null )
         {

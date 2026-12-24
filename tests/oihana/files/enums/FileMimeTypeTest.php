@@ -101,6 +101,17 @@ class FileMimeTypeTest extends TestCase
         $this->assertEquals( FileExtension::RTF , FileMimeType::getExtension( 'text/rtf'    ) );
         $this->assertEquals( FileExtension::XML , FileMimeType::getExtension( 'text/xml'    ) );
         $this->assertEquals( FileExtension::AAC , FileMimeType::getExtension( 'audio/x-hx-aac-adts' ) );
+        $this->assertEquals( FileExtension::MP4 , FileMimeType::getExtension( 'video/x-m4v' ) );
+    }
+
+    /**
+     * A sound and a film in a WebM are two types with one extension, which alone tells the film.
+     */
+    public function testASoundInAWebmHasTheExtensionOfAWebm()
+    {
+        $this->assertSame( FileExtension::WEBM , FileMimeType::getExtension( FileMimeType::WEBM_AUDIO ) );
+        $this->assertSame( FileExtension::WEBM , FileMimeType::getExtension( FileMimeType::WEBM ) );
+        $this->assertSame( FileMimeType::WEBM  , FileMimeType::getFromExtension( FileExtension::WEBM ) );
     }
 
     public function testGetExtensionIgnoresTheCaseAndTheParameters()

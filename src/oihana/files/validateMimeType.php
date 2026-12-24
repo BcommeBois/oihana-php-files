@@ -64,8 +64,8 @@ use oihana\files\exceptions\FileException;
  *   ({@see normalizeMimeType()}) : `['audio/wav']` accepts a WAV file that `finfo` reports as
  *   `audio/x-wav`. Only names of the same format meet — an image never passes for a script. The
  *   error message quotes the type as `finfo` reported it.
- * - Allowing `audio/webm` allows a WebM video too : `finfo` reports `video/webm` for both, the
- *   container being the same.
+ * - A voice recorded by a browser is a sound : `['audio/webm']` and `['audio/mp4']` accept it, though `finfo` reports a
+ *   video, and refuse a film ({@see getSoundMimeType()}). A list of videos still accepts it, for what `finfo` reports.
  * - This function uses `mime_content_type()`, which relies on the system's `file` command or magic database.
  * - For consistent results across platforms, ensure the PHP `fileinfo` extension is enabled.
  *
@@ -102,7 +102,8 @@ function validateMimeType( string $file , array $allowedMimeTypes ): void
     // WAV that finfo reports as `audio/x-wav`, and `audio/x-wav` accepts one reported as `audio/wav`.
     $referenceAllowedTypes = array_map( normalizeMimeType( ... ) , $normalizedAllowedTypes ) ;
 
-    if ( !in_array( normalizeMimeType( $actualMimeType ) , $referenceAllowedTypes , true ) )
+    if ( !in_array( normalizeMimeType( $actualMimeType ) , $referenceAllowedTypes , true )
+      && !in_array( getSoundMimeType( $file ) , $referenceAllowedTypes , true ) )
     {
         throw new FileException( sprintf
         (

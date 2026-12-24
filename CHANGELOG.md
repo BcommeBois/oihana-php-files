@@ -13,9 +13,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   `images\getImageMimeType()`. A caller imports it with `use function oihana\files\images\getImageMimeType;`.
 - `FileMimeType::getExtension( 'text/markdown' )` returns the list `['.markdown', '.md']`, where it returned `'.md'`:
   the format has two extensions, as JPEG has. A caller that wants one name for a new file chooses `.md` itself.
+- `audio/webm` is a type of its own, no longer another name of `video/webm`: `normalizeMimeType( 'audio/webm' )` returns
+  `'audio/webm'`. A list that names only `audio/webm` refuses the `video/webm` that `finfo` reports in
+  `matchesMimeType()`; a caller gives it the type `getSoundMimeType()` tells. In `validateMimeType()` such a list
+  still accepts a voice, and now refuses a film.
 
 ### Added
 
+- `getSoundMimeType()`: the type of sound of an MP4 or of a WebM that holds no picture, `audio/mp4` or `audio/webm`.
+  `finfo` reports `video/mp4` or `video/webm` for a voice recorded in a browser, because both are containers; the
+  function reads the tracks. It gives `null` for a film, and for a file whose tracks cannot be read. Only their
+  description is read, whatever the size of the file. Wiki: `files/mime.md`.
+- `oihana\files\tracks`: `readMp4Tracks()` and `readWebmTracks()` give what each track of a stream holds (`TrackType`:
+  sound, pictures, or neither), or `null` when the file is cut or damaged; `readBigEndian()` and `readEbmlNumber()`
+  read their numbers.
+- `FileMimeType::WEBM_AUDIO`, `audio/webm`: `getExtension()` gives it `.webm`, by the table
+  `MimeTypeAlias::SAME_EXTENSION`; the extension `.webm` still tells `video/webm`.
+- Two names `finfo` reports are read as their format: `audio/x-m4a` as `audio/mp4`, and `video/x-m4v` as `video/mp4`.
+  A list that names `audio/mp4` refused an M4A of Apple.
+- `validateMimeType()` accepts a voice recorded in a browser when the list names its type of sound.
 - `isTextFile()`: whether the content of a file is text, whatever its format, from the encoding `finfo` reads. A
   Markdown that holds an example of code is often reported as a script or a page: the type `finfo` gives does not tell
   such a file from an image or an archive, its encoding does. An RTF, an SVG and some PDF files are text too, and only

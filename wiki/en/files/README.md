@@ -20,7 +20,7 @@ Functions are grouped into **9 categories** documented separately:
 | **Compression** | [compression.md](compression.md) | `gzipFile`, `gunzipFile`, `bzip2File`, `bunzip2File` |
 | **Symbolic links** | [links.md](links.md) | `createSymlink`, `isSymlink`, `readSymlink` |
 | **System** | [system.md](system.md) | `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot`, `getSchemeAndHierarchy`, `getOwnershipInfos`, `getDirectory`, `getBaseFileName`, `getFileExtension`, `getFileSize`, `formatFileSize`, `getFreeDiskSpace`, `getTotalDiskSpace`, `getDiskUsage`, `getTimestampedFile`, `getTimestampedDirectory` |
-| **MIME** | [mime.md](mime.md) | `getMimeType`, `isTextFile`, `normalizeMimeType`, `validateMimeType`, `hasMimeType`, `getImageMimeType`, `matchesMimeType` |
+| **MIME** | [mime.md](mime.md) | `getMimeType`, `isTextFile`, `getSoundMimeType`, `normalizeMimeType`, `validateMimeType`, `hasMimeType`, `getImageMimeType`, `matchesMimeType` |
 | **Integrity** | [integrity.md](integrity.md) | `fileChecksum`, `filesAreEqual`, `checksumLine`, `readChecksumLine` |
 
 ## Cross-cutting conventions

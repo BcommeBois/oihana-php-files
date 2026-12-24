@@ -1,9 +1,10 @@
 # MIME et validation
 
-Sept fonctions pour détecter, comparer et valider les types MIME des fichiers.
+Huit fonctions pour détecter, comparer et valider les types MIME des fichiers.
 
 - [`getMimeType`](#getmimetype) — primitive de détection : retourne le MIME brut d'un fichier ou `null` (**ne lève jamais**).
 - [`isTextFile`](#istextfile) — dit si le contenu d'un fichier est du texte, quel que soit son format (**retourne un `bool`**).
+- [`getSoundMimeType`](#getsoundmimetype) — reconnaît un son dans un MP4 ou un WebM sans image (**retourne un type ou `null`**).
 - [`normalizeMimeType`](#normalizemimetype) — ramène un nom de type au nom de référence de son format (`audio/x-wav` → `audio/wav`).
 - [`validateMimeType`](#validatemimetype) — vérifie que le MIME d'un fichier figure dans une liste autorisée (**lève** si non).
 - [`hasMimeType`](#hasmimetype) — teste si le MIME d'un fichier correspond à une liste (**retourne un `bool`**, match partiel).
@@ -72,6 +73,47 @@ seulement du texte dans ce fichier ?
 
 ---
 
+## `getSoundMimeType`
+
+```php
+getSoundMimeType( string $file ) : ?string
+```
+
+Donne le type **son** d'un MP4 ou d'un WebM qui ne contient aucune image : `audio/mp4` ou `audio/webm`. Pour tout autre
+fichier, la réponse est `null`.
+
+```php
+use function oihana\files\getSoundMimeType;
+
+getSoundMimeType( '/uploads/note.mp4'  ) ; // 'audio/mp4'  — une voix, que finfo dit video/mp4
+getSoundMimeType( '/uploads/note.webm' ) ; // 'audio/webm' — une voix, que finfo dit video/webm
+getSoundMimeType( '/uploads/film.mp4'  ) ; // null
+getSoundMimeType( '/uploads/song.mp3'  ) ; // null — finfo répond audio/mpeg
+```
+
+**À quoi elle sert.** Le MP4 et le WebM sont des conteneurs : le même format porte un film, ou une voix seule. `finfo` ne
+lit que le début du fichier, et répond `video/mp4` ou `video/webm` pour une voix enregistrée dans un navigateur.
+`getSoundMimeType()` lit la liste des pistes : au moins une piste de son et aucune piste d'images, c'est un son.
+
+À savoir :
+
+- un fichier que `finfo` dit déjà être un son (MP3, OGG, M4A) donne `null` : [`getMimeType`](#getmimetype) suffit ;
+- un fichier coupé ou abîmé, dont les pistes ne se lisent pas, donne `null` : rien n'est deviné ;
+- la pochette d'un album n'est pas une piste d'images : le fichier reste un son ;
+- un MOV qui ne contient que du son donne `null` : `finfo` le dit `video/quicktime`, et il n'est pas lu ;
+- seule la description des pistes est lue, jamais le film : la taille du fichier ne compte pas.
+
+Pour garder le type de `finfo` quand le fichier n'est pas un son :
+
+```php
+$mimeType = getSoundMimeType( $file ) ?? getMimeType( $file ) ;
+```
+
+Les pistes se lisent aussi seules, avec `tracks\readMp4Tracks( $stream )` et `tracks\readWebmTracks( $stream )` : chacune
+donne la liste des pistes dans leur ordre ([`TrackType`](../enums.md#tracktype)), ou `null` quand le fichier ne se lit pas.
+
+---
+
 ## `normalizeMimeType`
 
 ```php
@@ -94,14 +136,13 @@ use function oihana\files\normalizeMimeType;
 
 normalizeMimeType( 'audio/x-wav'             ) ; // 'audio/wav'
 normalizeMimeType( 'Text/XML; charset=utf-8' ) ; // 'application/xml'
-normalizeMimeType( 'audio/webm'              ) ; // 'video/webm' — même conteneur
+normalizeMimeType( 'audio/x-m4a'             ) ; // 'audio/mp4'
 normalizeMimeType( 'image/png'               ) ; // 'image/png'
 ```
 
 Chaque alias désigne **le même format** que son nom de référence : normaliser ne fait jamais passer un
-format pour un autre. Seule exception à connaître : `audio/webm` (le type qu'un navigateur déclare pour un
-enregistrement vocal) mène à `video/webm`, que `finfo` répond pour le même conteneur — qu'il porte du son
-seul ou du son et des images.
+format pour un autre. `audio/webm`, un son seul dans un WebM, reste donc `audio/webm` : c'est un autre type que
+`video/webm`, et [`getSoundMimeType`](#getsoundmimetype) dit lequel des deux un fichier porte.
 
 ---
 
@@ -134,7 +175,10 @@ que `finfo` répond `audio/x-wav`, et `['audio/x-wav']` un WAV répondu `audio/w
 Un autre format reste refusé — une image ne passe jamais pour un script. Le message d'erreur cite le type
 **tel que `finfo` l'a répondu**.
 
-> ⚠️ Admettre `audio/webm` admet aussi une vidéo WebM : `finfo` répond `video/webm` pour les deux.
+Une voix enregistrée dans un navigateur est un son : `['audio/webm']` et `['audio/mp4']` l'acceptent, bien que `finfo`
+réponde une vidéo, et refusent un film ([`getSoundMimeType`](#getsoundmimetype)).
+
+> ⚠️ Une liste qui admet `video/webm` ou `video/mp4` accepte aussi cette voix, puisque c'est le type que `finfo` répond.
 
 **Pas de wildcard** (`image/*` n'est pas supporté — il faut lister les types explicitement).
 
@@ -351,8 +395,9 @@ noms, comprend les jokers et rend un booléen — l'appelant choisit son erreur.
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | Non | Non | Jamais (`?string`) |
 | `isTextFile`         | — (l'encodage, par `finfo_*`) | Non | Non | Jamais (`bool`) |
+| `getSoundMimeType`   | `getMimeType`, puis les pistes | Non | Non | Jamais (`?string`) |
 | `normalizeMimeType`  | — (un nom de type) | Non | Alias → nom de référence | Jamais (`string`) |
-| `validateMimeType`   | `mime_content_type` | Oui (obligatoire, noms normalisés) | Non | Si pas dans liste |
+| `validateMimeType`   | `mime_content_type`, puis `getSoundMimeType` | Oui (obligatoire, noms normalisés) | Non | Si pas dans liste |
 | `hasMimeType`        | `getMimeType` | Oui (match partiel) | Non | Jamais (`bool`) |
 | `getImageMimeType`   | `getMimeType` | Indirect (via `$allowedFormats`) | Oui | Si fichier inexistant |
 | `matchesMimeType`    | — (un type déjà détecté) | Oui (jokers `image/*`, sans SVG) | Alias → nom de référence | Jamais (`bool`) |

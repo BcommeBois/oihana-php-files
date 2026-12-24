@@ -8,7 +8,7 @@
 
 | Catégorie | Classes |
 |---|---|
-| **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
+| **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype), [`TrackType`](#tracktype) |
 | **Extensions de fichier** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
 | **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
 | **Options (clés de tableaux)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
@@ -58,9 +58,10 @@ les constantes d'une classe qui utilise `ConstantsTrait` sont lues comme des typ
 |---|---|---|
 | `audio/x-wav` | `audio/wav` | répondu par `finfo` (mesuré, PHP 8.4) |
 | `audio/x-hx-aac-adts` | `audio/aac` | répondu par `finfo` (mesuré) |
+| `audio/x-m4a` | `audio/mp4` | répondu par `finfo` pour un M4A d'Apple (mesuré) |
 | `text/rtf` | `application/rtf` | répondu par `finfo` (mesuré) |
 | `text/xml` | `application/xml` | répondu par `finfo` (mesuré) |
-| `audio/webm` | `video/webm` | déclaré par les navigateurs pour un enregistrement vocal ; `finfo` répond `video/webm` pour le même conteneur |
+| `video/x-m4v` | `video/mp4` | répondu par `finfo` pour un M4V d'Apple (mesuré) |
 | `audio/wave`, `audio/vnd.wave` | `audio/wav` | anciens noms |
 | `audio/x-aac` | `audio/aac` | ancien nom |
 | `audio/x-flac` | `audio/flac` | ancien nom |
@@ -70,6 +71,8 @@ les constantes d'une classe qui utilise `ConstantsTrait` sont lues comme des typ
 `MimeTypeAlias::UNKNOWN_BINARY` vaut `application/octet-stream`, le type d'un contenu non reconnu.
 `MimeTypeAlias::BINARY_ENCODING` vaut `binary`, l'encodage que `finfo` répond pour un contenu qui n'est pas du texte :
 [`isTextFile`](files/mime.md#istextfile) le lit.
+`MimeTypeAlias::SAME_EXTENSION` relie deux types **différents** qui partagent une extension : `audio/webm`, un son dans un
+WebM, s'enregistre sous `.webm` comme `video/webm`. L'extension `.webm`, seule, désigne la vidéo.
 
 ### `ImageMimeType`
 
@@ -85,11 +88,16 @@ ImageMimeType::AVIF ;  // 'image/avif'
 
 ### `AudioMimeType`
 
-**7 constantes** : `AAC`, `FLAC`, `M4A`, `MP3`, `OGG`, `WAV`, `WMA`. Via [`AudioMimeTypeTrait`](#traits-mime).
+**8 constantes** : `AAC`, `FLAC`, `M4A`, `MP3`, `OGG`, `WAV`, `WEBM_AUDIO`, `WMA`. Via [`AudioMimeTypeTrait`](#traits-mime).
 
 ### `VideoMimeType`
 
 **10 constantes** : couvre MP4, WebM, AVI, MKV, MOV, etc. Via [`VideoMimeTypeTrait`](#traits-mime).
+
+### `TrackType`
+
+**3 contenus** d'une piste de MP4 ou de WebM — `audio` (du son), `video` (des images), `other` (des sous-titres, des
+chapitres…). Utilisé par [`getSoundMimeType`](files/mime.md#getsoundmimetype).
 
 ### Traits MIME
 

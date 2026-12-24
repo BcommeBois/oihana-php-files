@@ -22,24 +22,26 @@ final class NormalizeMimeTypeTest extends TestCase
     }
 
     /**
-     * The names finfo reports for a WAV, a raw AAC stream, an RTF and an XML document, where the
+     * The names finfo reports for a WAV, a raw AAC stream, an M4A, an RTF, an XML document and an M4V, where the
      * catalogue knows another one.
      */
     public function testAnAliasReportedByFinfoBecomesItsReferenceName() :void
     {
         $this->assertSame( FileMimeType::WAV , normalizeMimeType( 'audio/x-wav'         ) ) ;
         $this->assertSame( FileMimeType::AAC , normalizeMimeType( 'audio/x-hx-aac-adts' ) ) ;
+        $this->assertSame( 'audio/mp4'       , normalizeMimeType( 'audio/x-m4a'         ) ) ;
         $this->assertSame( FileMimeType::RTF , normalizeMimeType( 'text/rtf'            ) ) ;
         $this->assertSame( FileMimeType::XML , normalizeMimeType( 'text/xml'            ) ) ;
+        $this->assertSame( FileMimeType::MP4 , normalizeMimeType( 'video/x-m4v'         ) ) ;
     }
 
     /**
-     * A browser declares a voice recording as `audio/webm` ; finfo reports `video/webm` for the
-     * same container.
+     * A sound written in a WebM is not a film : each keeps its type.
      */
-    public function testAVoiceRecordingMeetsTheWebmContainer() :void
+    public function testAVoiceRecordingIsNotAVideo() :void
     {
-        $this->assertSame( FileMimeType::WEBM , normalizeMimeType( 'audio/webm' ) ) ;
+        $this->assertSame( FileMimeType::WEBM_AUDIO , normalizeMimeType( 'audio/webm;codecs=opus' ) ) ;
+        $this->assertSame( FileMimeType::WEBM       , normalizeMimeType( 'video/webm'             ) ) ;
     }
 
     public function testAnOlderNameBecomesItsReferenceName() :void
@@ -82,15 +84,16 @@ final class NormalizeMimeTypeTest extends TestCase
     }
 
     /**
-     * An alias that the catalogue knew under its own name would be read two ways ; and an alias
-     * written with capitals would never be matched, the name being lower-cased first.
+     * An alias that the catalogue knew as another format would be read two ways — the second name of the same format,
+     * `audio/x-m4a` in `M4A`, is not another one ; and an alias written with capitals would never be matched, the name
+     * being lower-cased first.
      */
-    public function testEveryAliasIsALowerCaseNameTheCatalogueDoesNotKnow() :void
+    public function testEveryAliasIsALowerCaseNameThatIsNoOtherFormat() :void
     {
-        foreach( array_keys( MimeTypeAlias::ALIASES ) as $alias )
+        foreach( MimeTypeAlias::ALIASES as $alias => $reference )
         {
             $this->assertSame( strtolower( $alias ) , $alias , "$alias must be lower-case" ) ;
-            $this->assertNull( FileMimeType::getConstant( $alias ) , "$alias is already a name of FileMimeType" ) ;
+            $this->assertContains( FileMimeType::getConstant( $alias ) , [ null , FileMimeType::getConstant( $reference ) ] , "$alias is another format of FileMimeType" ) ;
         }
     }
 }

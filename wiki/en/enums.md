@@ -8,7 +8,7 @@
 
 | Category | Classes |
 |---|---|
-| **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype) |
+| **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype), [`TrackType`](#tracktype) |
 | **File extensions** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
 | **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
 | **Options (array keys)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
@@ -58,9 +58,10 @@ constant of a class using `ConstantsTrait` is read as a type.
 |---|---|---|
 | `audio/x-wav` | `audio/wav` | reported by `finfo` (measured, PHP 8.4) |
 | `audio/x-hx-aac-adts` | `audio/aac` | reported by `finfo` (measured) |
+| `audio/x-m4a` | `audio/mp4` | reported by `finfo` for an M4A of Apple (measured) |
 | `text/rtf` | `application/rtf` | reported by `finfo` (measured) |
 | `text/xml` | `application/xml` | reported by `finfo` (measured) |
-| `audio/webm` | `video/webm` | declared by browsers for a voice recording; `finfo` reports `video/webm` for the same container |
+| `video/x-m4v` | `video/mp4` | reported by `finfo` for an M4V of Apple (measured) |
 | `audio/wave`, `audio/vnd.wave` | `audio/wav` | older names |
 | `audio/x-aac` | `audio/aac` | older name |
 | `audio/x-flac` | `audio/flac` | older name |
@@ -70,6 +71,8 @@ constant of a class using `ConstantsTrait` is read as a type.
 `MimeTypeAlias::UNKNOWN_BINARY` is `application/octet-stream`, the type of an unrecognized content.
 `MimeTypeAlias::BINARY_ENCODING` is `binary`, the encoding `finfo` reports for a content that is not text:
 [`isTextFile`](files/mime.md#istextfile) reads it.
+`MimeTypeAlias::SAME_EXTENSION` maps two **different** types that share an extension: `audio/webm`, a sound in a WebM, is
+saved as `.webm`, as `video/webm` is. The extension `.webm`, alone, tells the video.
 
 ### `ImageMimeType`
 
@@ -85,11 +88,16 @@ ImageMimeType::AVIF ;  // 'image/avif'
 
 ### `AudioMimeType`
 
-**7 constants**: `AAC`, `FLAC`, `M4A`, `MP3`, `OGG`, `WAV`, `WMA`. Via [`AudioMimeTypeTrait`](#mime-traits).
+**8 constants**: `AAC`, `FLAC`, `M4A`, `MP3`, `OGG`, `WAV`, `WEBM_AUDIO`, `WMA`. Via [`AudioMimeTypeTrait`](#mime-traits).
 
 ### `VideoMimeType`
 
 **10 constants**: covers MP4, WebM, AVI, MKV, MOV, etc. Via [`VideoMimeTypeTrait`](#mime-traits).
+
+### `TrackType`
+
+**3 contents** of a track of an MP4 or of a WebM — `audio` (sound), `video` (pictures), `other` (subtitles, chapters…).
+Used by [`getSoundMimeType`](files/mime.md#getsoundmimetype).
 
 ### MIME traits
 

@@ -7,12 +7,17 @@ use PHPUnit\Framework\TestCase;
 
 use oihana\files\exceptions\FileException;
 use oihana\files\enums\FileMimeType;
+
+use tests\oihana\files\tracks\TrackFixturesTrait;
+
 use function oihana\files\deleteDirectory;
 use function oihana\files\makeDirectory;
 use function oihana\files\validateMimeType;
 
 class ValidateMimeTypeTest extends TestCase
 {
+    use TrackFixturesTrait;
+
     private string $tempDir;
 
     /**
@@ -390,5 +395,37 @@ class ValidateMimeTypeTest extends TestCase
         $this->expectExceptionMessage( 'but got "audio/x-wav"' ) ;
 
         validateMimeType( $file , [ FileMimeType::PNG , FileMimeType::MP3 ] ) ;
+    }
+
+    /**
+     * finfo reports a video for a voice recorded by a browser : its tracks tell a sound.
+     * @throws FileException
+     */
+    public function testAVoiceIsAcceptedAsASound(): void
+    {
+        $mp4  = $this->createTempFile( self::ftyp() . self::moov( 'soun' ) , '.mp4' );
+        $webm = $this->createTempFile( self::webm( 2 ) , '.webm' );
+
+        $this->expectNotToPerformAssertions();
+
+        validateMimeType( $mp4  , [ 'audio/mp4'  ] );
+        validateMimeType( $webm , [ 'audio/webm' ] );
+
+        // What finfo reports is still accepted.
+        validateMimeType( $mp4  , [ 'video/mp4'  ] );
+        validateMimeType( $webm , [ 'video/webm' ] );
+    }
+
+    /**
+     * A film never passes for a sound, though both are WebM.
+     */
+    public function testAFilmIsNotAcceptedAsASound(): void
+    {
+        $file = $this->createTempFile( self::webm( 1 , 2 ) , '.webm' );
+
+        $this->expectException( FileException::class );
+        $this->expectExceptionMessage( 'Expected one of [audio/webm], but got "video/webm"' );
+
+        validateMimeType( $file , [ 'audio/webm' ] );
     }
 }

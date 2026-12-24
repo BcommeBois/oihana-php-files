@@ -14,11 +14,12 @@ namespace oihana\files\enums\traits;
  */
 trait AudioMimeTypeTrait
 {
-    public const string AAC  = 'audio/aac' ;
-    public const string FLAC = 'audio/flac' ;
-    public const array  M4A  = [ 'audio/mp4', 'audio/x-m4a' ] ;
-    public const string MP3  = 'audio/mpeg' ;
-    public const string OGG  = 'audio/ogg' ;
-    public const string WAV  = 'audio/wav' ;
-    public const string WMA  = 'audio/x-ms-wma' ;
+    public const string AAC        = 'audio/aac' ;
+    public const string FLAC       = 'audio/flac' ;
+    public const array  M4A        = [ 'audio/mp4', 'audio/x-m4a' ] ;
+    public const string MP3        = 'audio/mpeg' ;
+    public const string OGG        = 'audio/ogg' ;
+    public const string WAV        = 'audio/wav' ;
+    public const string WEBM_AUDIO = 'audio/webm' ;
+    public const string WMA        = 'audio/x-ms-wma' ;
 }
