@@ -6,8 +6,9 @@ et choisir la taille restent à l'appelant ; `fitDimensions` annonce la taille d
 `imageHasAlpha` aide à choisir son format. Une quatrième, `getImageDimensions`, mesure un fichier avant tout décodage ; `readImageData` lit ce que la photo dit d'elle-même — position, date, appareil, auteur, légende ([plus bas](#les-données-de-la-photo)). La cinquième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 Elles demandent l'extension **`imagick`**, déclarée en `suggest` dans `composer.json` : une application qui
-> ne touche pas aux images n'a pas à l'installer. [`getSvgThreats`](#getsvgthreats) fait exception : un SVG est un
-> texte, qu'elle lit avec les extensions `dom` et `libxml`.
+> ne touche pas aux images n'a pas à l'installer. [`readSvg`](#readsvg), [`getSvgDimensions`](#getsvgdimensions) et
+> [`getSvgThreats`](#getsvgthreats) font exception : un SVG est un texte, qu'elles lisent avec les extensions `dom` et
+> `libxml`.
 
 | Fonction | Rôle |
 |---|---|
@@ -16,7 +17,9 @@ et choisir la taille restent à l'appelant ; `fitDimensions` annonce la taille d
 | [`fitImage`](#fitimage) | ajuste l'image dans un cadre : entière (`contain`) ou en le remplissant (`cover`), jamais agrandie |
 | [`fitDimensions`](#fitdimensions) | la taille d'une image ajustée, calculée sans l'image |
 | [`imageHasAlpha`](#imagehasalpha) | dit si l'image a de la transparence |
+| [`getSvgDimensions`](#getsvgdimensions) | lit la largeur et la hauteur d'un SVG, c'est-à-dire sa forme |
 | [`getSvgThreats`](#getsvgthreats) | dit ce qui rend un SVG dangereux : le code qu'il porte, ce qu'il charge d'ailleurs |
+| [`readSvg`](#readsvg) | lit un SVG comme un navigateur le lit |
 | [`stripImageMetadata`](#stripimagemetadata) | retire les données cachées (position, appareil, date), garde le profil de couleur |
 | [`writeImage`](#writeimage) | écrit l'image dans un format et une qualité, sans jamais laisser un fichier à moitié écrit |
 | [`readImageData`](#readimagedata) | lit la position, la date de prise de vue, l'appareil, l'auteur, la légende et les mots-clés |
@@ -231,6 +234,45 @@ getImageDimensions( '/tmp/notes.txt' ) ; // null : pas une image
 
 ---
 
+## `getSvgDimensions`
+
+```php
+getSvgDimensions( string $file ) : ?array
+```
+
+Rend `[ largeur , hauteur ]` d'un SVG, telles que le fichier les donne. Un SVG n'a pas de pixels : il se dessine à
+n'importe quelle taille, sans perte. Ces deux nombres disent donc sa **forme** — combien il est plus large que haut —,
+dans les unités du dessin.
+
+Ils sont lus dans cet ordre :
+
+1. les attributs `width` et `height` de la racine, s'ils sont là tous les deux, au-dessus de zéro, en pixels ou sans
+   unité ;
+2. sinon, les deux derniers nombres du `viewBox`. Un pourcentage, un `em` ou un millimètre n'est pas un nombre de
+   pixels : le `viewBox` dit mieux la forme.
+
+Chaque côté est arrondi, et vaut 1 au moins.
+
+```php
+use function oihana\files\images\getSvgDimensions ;
+
+getSvgDimensions( '/tmp/logo.svg'  ) ; // [ 246 , 80 ] : <svg viewBox="0 0 246 80">
+getSvgDimensions( '/tmp/arrow.svg' ) ; // [ 48  , 48 ] : <svg width="48px" height="48px" viewBox="0 0 24 24">
+getSvgDimensions( '/tmp/blank.svg' ) ; // null         : <svg>
+```
+
+| Cas | Résultat |
+|---|---|
+| fichier absent ou illisible | `FileException` |
+| fichier qui n'est pas un SVG | `null` |
+| SVG qui ne dit pas ses dimensions, ou seulement en millimètres ou en pourcentage, sans `viewBox` | `null` |
+| un côté de plus d'un million | n'est pas pris : la valeur ne dit rien d'un dessin |
+
+> 💡 Un navigateur affiche un SVG sans `width` ni `height` à une taille qu'il choisit lui-même (souvent 300 px de large) : ces nombres
+> servent à réserver une place de la bonne forme, pas à prédire cette taille.
+
+---
+
 ## `getSvgThreats`
 
 ```php
@@ -294,6 +336,20 @@ Ce qui reste **sans raison de refus** :
 Pour servir un SVG reçu d'un inconnu, garder aussi une seconde barrière : l'en-tête
 `Content-Security-Policy: default-src 'none'`, qui empêche un script de tourner si le fichier est ouvert seul, et
 `X-Content-Type-Options: nosniff`.
+
+---
+
+## `readSvg`
+
+```php
+readSvg( string $file ) : ?DOMDocument
+```
+
+Lit un SVG comme un navigateur le lit, et rend son document ; `null` quand le fichier manque, n'est pas un XML bien formé,
+ou que sa racine n'est pas le `svg` du SVG. Aucune adresse n'est ouverte, et la fonction ne lève jamais d'exception.
+[`getSvgThreats`](#getsvgthreats) et [`getSvgDimensions`](#getsvgdimensions) lisent leur fichier avec elle.
+
+> ⚠️ Elle ne dit pas que le SVG est sans danger : c'est le rôle de [`getSvgThreats`](#getsvgthreats).
 
 ---
 

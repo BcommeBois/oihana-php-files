@@ -3,11 +3,9 @@
 namespace oihana\files\images ;
 
 use DOMAttr ;
-use DOMDocument ;
 use DOMElement ;
 use DOMProcessingInstruction ;
 use DOMXPath ;
-use LibXMLError ;
 
 use oihana\files\enums\SvgThreat ;
 
@@ -58,28 +56,9 @@ use oihana\files\enums\SvgThreat ;
  */
 function getSvgThreats( string $file ) :array
 {
-    $content = is_file( $file ) ? (string) @file_get_contents( $file ) : '' ;
+    $document = readSvg( $file ) ;
 
-    if ( $content === '' )
-    {
-        return [ SvgThreat::UNREADABLE ] ;
-    }
-
-    // No network, no entity put in place of its name, no outside DTD : what a browser reads, and nothing more.
-    $internal = libxml_use_internal_errors( true ) ;
-
-    libxml_clear_errors() ;
-
-    $document = new DOMDocument() ;
-    $loaded   = $document->loadXML( $content , LIBXML_NONET ) ;
-    $broken   = array_any( libxml_get_errors() , static fn( LibXMLError $error ) :bool => $error->level >= LIBXML_ERR_ERROR ) ;
-
-    libxml_clear_errors() ;
-    libxml_use_internal_errors( $internal ) ;
-
-    $root = $loaded ? $document->documentElement : null ;
-
-    if ( $broken || $root === null || $root->localName !== 'svg' || $root->namespaceURI !== 'http://www.w3.org/2000/svg' )
+    if ( $document === null )
     {
         return [ SvgThreat::UNREADABLE ] ;
     }

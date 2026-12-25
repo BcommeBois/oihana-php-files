@@ -20,6 +20,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- `getSvgDimensions()`, in `oihana\files\images`: the width and the height of a SVG, as its file tells them — the attributes
+  `width` and `height` of its root when both are in pixels, else its `viewBox`. A SVG is drawn at any size: they give its
+  shape, to keep it a place before it is shown. `null` when the file tells nothing. Wiki: `images/README.md`.
+- `readSvg()`, in `oihana\files\images`: a SVG read as a browser reads it, or `null` when the file is not one.
+  `getSvgThreats()` and `getSvgDimensions()` read their file with it. Wiki: `images/README.md`.
 - `getSvgThreats()`, in `oihana\files\images`: what makes a SVG unsafe to keep or to show. A SVG is a text a browser may
   run; the function reads it as a browser does, with a XML parser, and returns every reason found, each once: a script,
   an attribute `on…`, a page inside the image (`foreignObject`, an element of HTML), an address that runs code
@@ -27,7 +32,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
   (`href`, `url(…)`, `@import`), a processing instruction, a `DOCTYPE` that declares something — where an entity hides
   code —, or a file that is not a SVG. The file is never changed. Wiki: `images/README.md`.
 - `SvgThreat`: the eight reasons `getSvgThreats()` returns.
-- `ext-dom` and `ext-libxml` are required: `getSvgThreats()` reads a SVG with them.
+- `ext-dom` and `ext-libxml` are required: `readSvg()` reads a SVG with them.
 - `isWebVttFile()`: whether a file is a WebVTT, the subtitles a browser shows over a video. It starts with the word
   `WEBVTT`, is written in UTF-8, and holds at least one text with its times. `finfo` reports `text/vtt`
   for a file in another encoding too. Wiki: `files/mime.md`.

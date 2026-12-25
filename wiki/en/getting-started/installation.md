@@ -28,7 +28,7 @@ Declared in `composer.json`:
 |---|---|
 | `ext-fileinfo` | MIME type detection (`mime_content_type`, `finfo_*`) — used by `validateMimeType`, `getImageMimeType`. |
 | `ext-openssl` | File encryption/decryption (`OpenSSLFileEncryption`). |
-| `ext-dom`, `ext-libxml` | Reading a SVG, to look for code in it (`getSvgThreats`). |
+| `ext-dom`, `ext-libxml` | Reading a SVG, to look for code in it (`getSvgThreats`) or read its dimensions (`getSvgDimensions`). |
 
 **Recommended** extensions (without them, some functions fail silently or are not available):
 

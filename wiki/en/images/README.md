@@ -6,8 +6,9 @@ are left to the caller; `fitDimensions` tells the size of a copy without the ima
 choose its format. A fourth, `getImageDimensions`, measures a file before any decoding; `readImageData` reads what the photo tells of itself — position, date, camera, author, caption ([below](#the-data-of-the-photo)). The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 They need the **`imagick`** extension, declared under `suggest` in `composer.json`: an application that does
-> not touch images does not have to install it. [`getSvgThreats`](#getsvgthreats) is the exception: a SVG is a text,
-> which it reads with the `dom` and `libxml` extensions.
+> not touch images does not have to install it. [`readSvg`](#readsvg), [`getSvgDimensions`](#getsvgdimensions) and
+> [`getSvgThreats`](#getsvgthreats) are the exception: a SVG is a text, which they read with the `dom` and `libxml`
+> extensions.
 
 | Function | Role |
 |---|---|
@@ -16,7 +17,9 @@ choose its format. A fourth, `getImageDimensions`, measures a file before any de
 | [`fitImage`](#fitimage) | fits the image into a box: whole (`contain`) or filling it (`cover`), never made larger |
 | [`fitDimensions`](#fitdimensions) | the size of a fitted image, computed without the image |
 | [`imageHasAlpha`](#imagehasalpha) | tells whether the image has transparency |
+| [`getSvgDimensions`](#getsvgdimensions) | reads the width and the height of a SVG, that is its shape |
 | [`getSvgThreats`](#getsvgthreats) | tells what makes a SVG unsafe: the code it carries, what it loads from elsewhere |
+| [`readSvg`](#readsvg) | reads a SVG as a browser reads it |
 | [`stripImageMetadata`](#stripimagemetadata) | removes the hidden data (position, camera, date), keeps the color profile |
 | [`writeImage`](#writeimage) | writes the image in a format and a quality, never leaving a half-written file |
 | [`readImageData`](#readimagedata) | reads the position, the date of the shot, the camera, the author, the caption and the keywords |
@@ -232,6 +235,43 @@ getImageDimensions( '/tmp/notes.txt' ) ; // null : not an image
 
 ---
 
+## `getSvgDimensions`
+
+```php
+getSvgDimensions( string $file ) : ?array
+```
+
+Returns `[ width , height ]` of a SVG, as its file tells them. A SVG has no pixels: it is drawn at any size without loss.
+These two numbers therefore give its **shape** — how much wider than high it is —, in the units of the drawing.
+
+They are read in this order:
+
+1. the attributes `width` and `height` of the root, when both are there, above zero, in pixels or without a unit;
+2. else the last two numbers of the `viewBox`. A percentage, an `em` or a millimetre is not a number of pixels: the
+   `viewBox` tells the shape better.
+
+Each side is rounded, and is 1 at least.
+
+```php
+use function oihana\files\images\getSvgDimensions ;
+
+getSvgDimensions( '/tmp/logo.svg'  ) ; // [ 246 , 80 ] : <svg viewBox="0 0 246 80">
+getSvgDimensions( '/tmp/arrow.svg' ) ; // [ 48  , 48 ] : <svg width="48px" height="48px" viewBox="0 0 24 24">
+getSvgDimensions( '/tmp/blank.svg' ) ; // null         : <svg>
+```
+
+| Case | Result |
+|---|---|
+| missing or unreadable file | `FileException` |
+| file that is not a SVG | `null` |
+| SVG that does not tell its dimensions, or only in millimetres or as a percentage, without a `viewBox` | `null` |
+| a side over a million | not taken: the value tells nothing of a drawing |
+
+> 💡 A browser shows a SVG without `width` nor `height` at a size it chooses itself (often 300 px wide): these numbers serve to
+> keep a place of the right shape, not to foresee that size.
+
+---
+
 ## `getSvgThreats`
 
 ```php
@@ -294,6 +334,20 @@ What gives **no reason to refuse**:
 To serve a SVG received from a stranger, keep a second barrier too: the header
 `Content-Security-Policy: default-src 'none'`, which keeps a script from running when the file is opened alone, and
 `X-Content-Type-Options: nosniff`.
+
+---
+
+## `readSvg`
+
+```php
+readSvg( string $file ) : ?DOMDocument
+```
+
+Reads a SVG as a browser reads it, and returns its document; `null` when the file is missing, is not well-formed XML, or
+its root is not the `svg` of SVG. No address is opened, and the function never throws.
+[`getSvgThreats`](#getsvgthreats) and [`getSvgDimensions`](#getsvgdimensions) read their file with it.
+
+> ⚠️ It does not tell that the SVG is safe: that is what [`getSvgThreats`](#getsvgthreats) is for.
 
 ---
 

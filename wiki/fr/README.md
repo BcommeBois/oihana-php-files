@@ -92,7 +92,7 @@ Pour les détails (options, énumérations, gestion des exceptions, contrats), v
 
 ### Images — [`images/`](images/)
 
-- [Vue d'ensemble](images/README.md) — `getImageDimensions` (largeur et hauteur d'aplomb, sans décoder), `orientImage`, `fitImage` / `fitDimensions` (ajuster dans un cadre, jamais agrandir), `imageHasAlpha`, `getSvgThreats` (ce qui rend un SVG dangereux, extensions `dom` et `libxml`), `stripImageMetadata`, `writeImage` : redresser une image, retirer ses données cachées (position, appareil) en gardant son profil de couleur, l'écrire en WebP sur le disque sans jamais laisser un fichier à moitié écrit (extension `imagick`).
+- [Vue d'ensemble](images/README.md) — `getImageDimensions` (largeur et hauteur d'aplomb, sans décoder), `orientImage`, `fitImage` / `fitDimensions` (ajuster dans un cadre, jamais agrandir), `imageHasAlpha`, `getSvgThreats` / `getSvgDimensions` (ce qui rend un SVG dangereux, et sa forme, extensions `dom` et `libxml`), `stripImageMetadata`, `writeImage` : redresser une image, retirer ses données cachées (position, appareil) en gardant son profil de couleur, l'écrire en WebP sur le disque sans jamais laisser un fichier à moitié écrit (extension `imagick`).
 
 ### Stockage — [`storage/`](storage/)
 
