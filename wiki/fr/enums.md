@@ -23,7 +23,7 @@
 
 ### `FileMimeType`
 
-**Catalogue principal** de types MIME — **56 constantes** couvrant documents, images, audio, vidéo, archives, formats spécialisés (`cbor`, `cose`, `cose.enc`).
+**Catalogue principal** de types MIME — **90 constantes** couvrant documents, images, audio, vidéo, archives, formats spécialisés (`cbor`, `cose`, `cose.enc`).
 
 Inclut les types **composés** (constante = array) pour les formats qui peuvent matcher plusieurs MIME : par exemple `FileMimeType::AI = ['application/postscript', 'application/illustrator']`.
 
@@ -119,7 +119,7 @@ MediaMimeType::MP4 ; // 'video/mp4'
 
 ### `FileExtension`
 
-**89 constantes** — la classe la plus volumineuse. Couvre toutes les extensions standards (images, audio, vidéo, documents, archives, code source) **avec le point** :
+**91 constantes** — la classe la plus volumineuse. Couvre toutes les extensions standards (images, audio, vidéo, documents, archives, code source) **avec le point** :
 
 ```php
 FileExtension::PNG    ;  // '.png'

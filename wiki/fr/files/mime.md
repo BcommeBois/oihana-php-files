@@ -1,9 +1,10 @@
 # MIME et validation
 
-Neuf fonctions pour détecter, comparer et valider les types MIME des fichiers.
+Dix fonctions pour détecter, comparer et valider les types MIME des fichiers.
 
 - [`getMimeType`](#getmimetype) — primitive de détection : retourne le MIME brut d'un fichier ou `null` (**ne lève jamais**).
 - [`isTextFile`](#istextfile) — dit si le contenu d'un fichier est du texte, quel que soit son format (**retourne un `bool`**).
+- [`isWebVttFile`](#iswebvttfile) — dit si un fichier est un WebVTT, les sous-titres d'une vidéo (**retourne un `bool`**).
 - [`isLockedDocument`](#islockeddocument) — dit si un document bureautique s'ouvre avec un mot de passe (**retourne un `bool`**).
 - [`getSoundMimeType`](#getsoundmimetype) — reconnaît un son dans un MP4 ou un WebM sans image (**retourne un type ou `null`**).
 - [`normalizeMimeType`](#normalizemimetype) — ramène un nom de type au nom de référence de son format (`audio/x-wav` → `audio/wav`).
@@ -71,6 +72,38 @@ seulement du texte dans ce fichier ?
 - un fichier vide n'a pas d'encodage : la réponse est `false` ;
 - seul le début du fichier est lu (64 Kio, mesuré avec PHP 8.4). Un texte suivi d'octets binaires plus loin est encore
   pris pour du texte.
+
+---
+
+## `isWebVttFile`
+
+```php
+isWebVttFile( string $file ) : bool
+```
+
+Dit si un fichier est un **WebVTT**, le format de sous-titres que lisent les navigateurs.
+
+```php
+use function oihana\files\isWebVttFile;
+
+isWebVttFile( '/uploads/film.fr.vtt' ) ; // true
+isWebVttFile( '/uploads/film.fr.srt' ) ; // false
+isWebVttFile( '/uploads/film.mp4'    ) ; // false
+isWebVttFile( '/uploads/missing'     ) ; // false
+```
+
+La fonction vérifie trois choses, sans tenir compte du nom du fichier :
+
+- il commence par le mot `WEBVTT` ;
+- il est écrit en UTF-8, le seul encodage du format ;
+- il contient au moins un texte avec ses temps (`00:01.000 --> 00:04.000`).
+
+À savoir :
+
+- la fonction ne valide pas chaque sous-titre : le lecteur ignore ceux qui contiennent une erreur ;
+- un SubRip (`.srt`) n'est pas un WebVTT : la réponse est `false` ;
+- un fichier qui commence comme un WebVTT est lu en entier, en mémoire. Vérifier sa taille avant, s'il vient de l'extérieur ;
+- la fonction ne lève jamais d'exception : un fichier absent ou illisible donne `false`.
 
 ---
 
@@ -424,6 +457,7 @@ noms, comprend les jokers et rend un booléen — l'appelant choisit son erreur.
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | Non | Non | Jamais (`?string`) |
 | `isTextFile`         | — (l'encodage, par `finfo_*`) | Non | Non | Jamais (`bool`) |
+| `isWebVttFile`       | — (le contenu du fichier) | Non | Non | Jamais (`bool`) |
 | `isLockedDocument`   | — (la structure du document) | Non | Non | Jamais (`bool`) |
 | `getSoundMimeType`   | `getMimeType`, puis les pistes | Non | Non | Jamais (`?string`) |
 | `normalizeMimeType`  | — (un nom de type) | Non | Alias → nom de référence | Jamais (`string`) |

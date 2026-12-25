@@ -76,6 +76,7 @@ class FileMimeType
     public const string MD       = 'text/markdown' ;
     public const array  PHP      = [ 'application/x-php' , 'application/x-httpd-php' , 'application/x-httpd-php-source' , 'text/php' , 'text/x-php' , 'application/php' ];
     public const string TOML     = 'application/toml' ;  // draft (IETF)
+    public const string VTT      = 'text/vtt' ;  // WebVTT
     public const string XML      = 'application/xml' ;
     public const array  YAML     = [ 'application/x-yaml' , 'text/yaml' ] ;
     public const string YML      = 'application/x-yaml' ;

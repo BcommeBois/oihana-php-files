@@ -1,9 +1,10 @@
 # MIME and validation
 
-Nine functions to detect, compare and validate MIME types of files.
+Ten functions to detect, compare and validate MIME types of files.
 
 - [`getMimeType`](#getmimetype) — detection primitive: returns a file's raw MIME or `null` (**never throws**).
 - [`isTextFile`](#istextfile) — tells whether the content of a file is text, whatever its format (**returns a `bool`**).
+- [`isWebVttFile`](#iswebvttfile) — tells whether a file is a WebVTT, the subtitles of a video (**returns a `bool`**).
 - [`isLockedDocument`](#islockeddocument) — tells whether an office document opens with a password (**returns a `bool`**).
 - [`getSoundMimeType`](#getsoundmimetype) — recognizes a sound in an MP4 or a WebM without pictures (**returns a type or `null`**).
 - [`normalizeMimeType`](#normalizemimetype) — brings a type name back to the reference name of its format (`audio/x-wav` → `audio/wav`).
@@ -71,6 +72,38 @@ Good to know:
 - an empty file has no encoding: the answer is `false`;
 - only the start of the file is read (64 KiB, measured with PHP 8.4). A text followed by binary bytes further on is
   still told a text.
+
+---
+
+## `isWebVttFile`
+
+```php
+isWebVttFile( string $file ) : bool
+```
+
+Tells whether a file is a **WebVTT**, the format of subtitles browsers read.
+
+```php
+use function oihana\files\isWebVttFile;
+
+isWebVttFile( '/uploads/film.fr.vtt' ) ; // true
+isWebVttFile( '/uploads/film.fr.srt' ) ; // false
+isWebVttFile( '/uploads/film.mp4'    ) ; // false
+isWebVttFile( '/uploads/missing'     ) ; // false
+```
+
+The function checks three things, whatever the name of the file:
+
+- it starts with the word `WEBVTT`;
+- it is written in UTF-8, the only encoding of the format;
+- it holds at least one text with its times (`00:01.000 --> 00:04.000`).
+
+Good to know:
+
+- the function does not validate each subtitle: the player skips those in error;
+- a SubRip (`.srt`) is not a WebVTT: the answer is `false`;
+- a file that starts as a WebVTT is read whole, in memory. Check its size first when it comes from outside;
+- the function never throws: a missing or unreadable file gives `false`.
 
 ---
 
@@ -424,6 +457,7 @@ understands wildcards and returns a boolean — the caller chooses its error.
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | No | No | Never (`?string`) |
 | `isTextFile`         | — (the encoding, by `finfo_*`) | No | No | Never (`bool`) |
+| `isWebVttFile`       | — (the content of the file) | No | No | Never (`bool`) |
 | `isLockedDocument`   | — (the structure of the document) | No | No | Never (`bool`) |
 | `getSoundMimeType`   | `getMimeType`, then the tracks | No | No | Never (`?string`) |
 | `normalizeMimeType`  | — (a type name) | No | Alias → reference name | Never (`string`) |

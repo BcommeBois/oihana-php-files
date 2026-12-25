@@ -110,6 +110,7 @@ class FileExtension
     public const string PHP      = '.php';
     public const string SQL      = '.sql';
     public const string TOML     = '.toml';
+    public const string VTT      = '.vtt';
     public const string XML      = '.xml';
     public const string YAML     = '.yaml';
     public const string YML      = '.yml';

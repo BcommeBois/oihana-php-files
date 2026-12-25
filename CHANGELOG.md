@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- `isWebVttFile()`: whether a file is a WebVTT, the subtitles a browser shows over a video. It starts with the word
+  `WEBVTT`, is written in UTF-8, and holds at least one text with its times. `finfo` reports `text/vtt`
+  for a file in another encoding too. Wiki: `files/mime.md`.
+- `FileMimeType::VTT` and `FileExtension::VTT`, `text/vtt` and `.vtt`: neither gave the other.
 - `isOpaqueArchive()`, in `oihana\files\archive`: whether a file is an archive another program may skip without a word,
   or holds one. An antivirus calls clean a zip compressed by a method it does not know; the function tells such a zip,
   at any depth, and also a RAR, a 7z, a zip with a password, one that contradicts itself, and one too large to be looked

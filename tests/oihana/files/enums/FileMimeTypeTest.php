@@ -82,6 +82,15 @@ class FileMimeTypeTest extends TestCase
     }
 
     /**
+     * The text track of a video has its own type and its own extension.
+     */
+    public function testAWebVttHasItsExtension()
+    {
+        $this->assertSame( FileExtension::VTT , FileMimeType::getExtension( FileMimeType::VTT ) );
+        $this->assertSame( FileMimeType::VTT  , FileMimeType::getFromExtension( FileExtension::VTT ) );
+    }
+
+    /**
      * `application/octet-stream` is what finfo reports for a content it does not recognize :
      * no extension can be told from it, though `.app`, `.db`, `.enc` and `.tar.gz.enc` are
      * declared with it, having no type of their own.
