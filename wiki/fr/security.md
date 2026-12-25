@@ -45,6 +45,7 @@ Cette section décrit le **modèle de menace** auquel la library a été conçue
 | **Métadonnées de fichier** (nom, timestamps, taille) | Le tag GCM authentifie le contenu, pas le nom | Conventions de nommage non sémantiques, signature externe |
 | **Decompression bombs** par défaut | Sans `TarOption::MAX_EXTRACTED_SIZE`, aucune limite — opt-in laissé au caller | Toujours définir `TarOption::MAX_EXTRACTED_SIZE` pour les archives non fiables (cf. [tips](tips.md#bombes-de-décompression-tar)) |
 | **ReDoS** sur patterns regex utilisateur | `preg_match` PHP sans timeout | Ne jamais accepter de regex depuis input user direct ; valider les patterns en amont |
+| **Archive qu'un antivirus déclare saine sans l'avoir ouverte** | La bibliothèque n'analyse aucun virus | Retenir ce que [`isOpaqueArchive`](archive/README.md#isopaquearchive) et [`isLockedDocument`](files/mime.md#islockeddocument) signalent, même quand l'antivirus dit « sain » |
 | **Polyglot files** (fichier valide comme PDF et image) | `mime_content_type` lit les premiers octets | Combiner détection MIME + extension + validation métier |
 
 ## Bonnes pratiques utilisateur

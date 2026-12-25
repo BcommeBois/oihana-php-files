@@ -20,6 +20,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- `isOpaqueArchive()`, in `oihana\files\archive`: whether a file is an archive another program may skip without a word,
+  or holds one. An antivirus calls clean a zip compressed by a method it does not know; the function tells such a zip,
+  at any depth, and also a RAR, a 7z, a zip with a password, one that contradicts itself, and one too large to be looked
+  into. Wiki: `archive/README.md`.
+- `isLockedDocument()`: whether a Word, Excel, PowerPoint or OpenDocument file opens with a password, recent or older.
+  Wiki: `files/mime.md`.
 - `getSoundMimeType()`: the type of sound of an MP4 or of a WebM that holds no picture, `audio/mp4` or `audio/webm`.
   `finfo` reports `video/mp4` or `video/webm` for a voice recorded in a browser, because both are containers; the
   function reads the tracks. It gives `null` for a film, and for a file whose tracks cannot be read. Only their

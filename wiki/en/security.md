@@ -45,6 +45,7 @@ This section describes the **threat model** the library was designed against, an
 | **File metadata** (name, timestamps, size) | GCM tag authenticates content, not name | Non-semantic naming, external signature |
 | **Decompression bombs** by default | Without `TarOption::MAX_EXTRACTED_SIZE`, no cap — opt-in left to the caller | Always set `TarOption::MAX_EXTRACTED_SIZE` for untrusted archives (cf. [tips](tips.md#tar-decompression-bombs)) |
 | **ReDoS** on user-supplied regex patterns | PHP `preg_match` has no timeout | Never accept regex from direct user input; validate patterns upstream |
+| **Archive an antivirus calls clean without having opened it** | The library looks for no virus | Hold what [`isOpaqueArchive`](archive/README.md#isopaquearchive) and [`isLockedDocument`](files/mime.md#islockeddocument) tell, even when the antivirus says "clean" |
 | **Polyglot files** (valid as both PDF and image) | `mime_content_type` reads first bytes | Combine MIME detection + extension + business validation |
 
 ## User best practices

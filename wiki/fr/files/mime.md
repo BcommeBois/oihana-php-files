@@ -1,9 +1,10 @@
 # MIME et validation
 
-Huit fonctions pour détecter, comparer et valider les types MIME des fichiers.
+Neuf fonctions pour détecter, comparer et valider les types MIME des fichiers.
 
 - [`getMimeType`](#getmimetype) — primitive de détection : retourne le MIME brut d'un fichier ou `null` (**ne lève jamais**).
 - [`isTextFile`](#istextfile) — dit si le contenu d'un fichier est du texte, quel que soit son format (**retourne un `bool`**).
+- [`isLockedDocument`](#islockeddocument) — dit si un document bureautique s'ouvre avec un mot de passe (**retourne un `bool`**).
 - [`getSoundMimeType`](#getsoundmimetype) — reconnaît un son dans un MP4 ou un WebM sans image (**retourne un type ou `null`**).
 - [`normalizeMimeType`](#normalizemimetype) — ramène un nom de type au nom de référence de son format (`audio/x-wav` → `audio/wav`).
 - [`validateMimeType`](#validatemimetype) — vérifie que le MIME d'un fichier figure dans une liste autorisée (**lève** si non).
@@ -70,6 +71,34 @@ seulement du texte dans ce fichier ?
 - un fichier vide n'a pas d'encodage : la réponse est `false` ;
 - seul le début du fichier est lu (64 Kio, mesuré avec PHP 8.4). Un texte suivi d'octets binaires plus loin est encore
   pris pour du texte.
+
+---
+
+## `isLockedDocument`
+
+```php
+isLockedDocument( string $file ) : bool
+```
+
+Dit si un document bureautique demande un **mot de passe** pour s'ouvrir. Aucun programme ne peut alors lire son contenu,
+et un antivirus peut le déclarer sain sans l'avoir examiné.
+
+```php
+use function oihana\files\isLockedDocument;
+
+isLockedDocument( '/uploads/prices.xlsx' ) ; // true  — il s'ouvre avec un mot de passe
+isLockedDocument( '/uploads/letter.docx' ) ; // false
+isLockedDocument( '/uploads/missing'     ) ; // false
+```
+
+La fonction reconnaît les documents Word, Excel et PowerPoint, récents et anciens, et les documents OpenDocument.
+
+À savoir :
+
+- un PDF ou une archive avec un mot de passe donne `false`. Pour une archive, utiliser
+  [`isOpaqueArchive`](../archive/README.md#isopaquearchive) ;
+- un ancien document Office (`.doc`, `.xls`, `.ppt`) est lu en entier, en mémoire ;
+- la fonction ne lève jamais d'exception : un fichier absent ou illisible donne `false`.
 
 ---
 
@@ -395,6 +424,7 @@ noms, comprend les jokers et rend un booléen — l'appelant choisit son erreur.
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | Non | Non | Jamais (`?string`) |
 | `isTextFile`         | — (l'encodage, par `finfo_*`) | Non | Non | Jamais (`bool`) |
+| `isLockedDocument`   | — (la structure du document) | Non | Non | Jamais (`bool`) |
 | `getSoundMimeType`   | `getMimeType`, puis les pistes | Non | Non | Jamais (`?string`) |
 | `normalizeMimeType`  | — (un nom de type) | Non | Alias → nom de référence | Jamais (`string`) |
 | `validateMimeType`   | `mime_content_type`, puis `getSoundMimeType` | Oui (obligatoire, noms normalisés) | Non | Si pas dans liste |

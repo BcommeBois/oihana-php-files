@@ -5,6 +5,8 @@ The `oihana\files\archive` namespace bundles two symmetric toolkits of standalon
 - **`oihana\files\archive\tar`** — **tar** archives (with or without `gzip` / `bzip2` compression), built **and extracted** by the system **GNU tar** where there is one, and by native **`PharData`** (`ext-phar`) otherwise. See [how a tar archive gets built, and extracted](tar-engine.md).
 - **`oihana\files\archive\zip`** — **zip** archives, built on native **`ZipArchive`** (`ext-zip`), but for [`ZipStream`](zip.md#zipstream), which writes it by itself as it is read.
 
+One function depends on neither: [`isOpaqueArchive`](#isopaquearchive) tells whether an archive received may escape an antivirus.
+
 Both APIs are deliberately **parallel**: `zip`/`unzip` mirror `tar`/`untar`, `zipDirectory` mirrors `tarDirectory`, and so on.
 
 ## Catalogue
@@ -31,6 +33,49 @@ Both APIs are deliberately **parallel**: `zip`/`unzip` mirror `tar`/`untar`, `zi
 | **zip**      | `.zip`                         | DEFLATE or STORE (per entry) | `ZipArchive` (`ext-zip`) |
 
 The [`CompressionType`](../enums.md#compressiontype) enum lists the canonical values. `xz` and `zstd` exist only through the system `tar`: `PharData` compresses through PHP extensions, and PHP has none for either. A `.tar.zst` written on a server is therefore **unreadable** on a host with no GNU tar, and `untar` says so instead of letting `Phar` speak about a format nobody mentioned.
+
+## `isOpaqueArchive`
+
+```php
+isOpaqueArchive( string $file , int $maxLevels = 5 , int $maxEntries = 10_000 , int $maxBytes = 100 * 1024 ** 2 ) : bool
+```
+
+Tells whether a file is an archive that another program may **skip without a word**, or holds one.
+
+**What it is for.** An antivirus calls clean what it could not open. ClamAV, for one, says nothing of a zip compressed by
+a method it does not know. Before its answer is believed, one must know whether it could read everything.
+
+```php
+use function oihana\files\archive\isOpaqueArchive;
+
+isOpaqueArchive( '/uploads/plans.zip'  ) ; // false — made by a usual tool
+isOpaqueArchive( '/uploads/lzma.zip'   ) ; // true
+isOpaqueArchive( '/uploads/report.pdf' ) ; // false — not an archive
+```
+
+The answer is `true` for:
+
+- a zip with a file neither compressed by DEFLATE nor stored as it is: LZMA, PPMd, Deflate64…;
+- a zip that does not open, or whose two lists of files contradict each other;
+- a zip with a file that asks for a password, or that cannot be read;
+- a RAR or a 7z;
+- a zip that holds one of these archives, at any depth;
+- a zip too deep or too large to be looked into as a whole.
+
+| Parameter | What it limits |
+|---|---|
+| `$maxLevels` | How many archives may hold one another, the file included. A chart in a Word document holds a workbook: two levels. |
+| `$maxEntries` | The number of files looked at, all the archives together. |
+| `$maxBytes` | The size of the inner archives once unfolded, all together. They are written in the temporary directory of the system, then removed. |
+
+Good to know:
+
+- an archive is known by its first bytes, never by its name;
+- the recent Office and OpenDocument files are zip archives: they are looked into as such;
+- a tar, a gzip or a disk image gives `false`: the function knows only the zip, the RAR and the 7z;
+- an Office document protected by a password is not a zip:
+  [`isLockedDocument`](../files/mime.md#islockeddocument) tells it;
+- the function never throws. In doubt, it returns `true`; when the path is not a file, `false`.
 
 ## Shared principles
 

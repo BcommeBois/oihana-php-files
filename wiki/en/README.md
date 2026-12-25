@@ -66,12 +66,12 @@ For full details (options, enums, exception handling, contracts), see the table 
 - [Filtered copy](files/copying.md) — `copyFilteredFiles`.
 - [Temporary directories](files/temporary.md) — `getTemporaryDirectory`, `makeTemporaryDirectory`, `makePrivateTemporaryDirectory`, `deleteTemporaryDirectory`.
 - [System](files/system.md) — `isLinux`, `isMac`, `isWindows`, `isOtherOS`, `getHomeDirectory`, `getRoot`, `getSchemeAndHierarchy`, `getOwnershipInfos`, `getDirectory`, `getBaseFileName`, `getFileExtension`, `getTimestampedFile`, `getTimestampedDirectory`.
-- [MIME and validation](files/mime.md) — `validateMimeType`, `matchesMimeType`, `getImageMimeType`.
+- [MIME and validation](files/mime.md) — `validateMimeType`, `matchesMimeType`, `getImageMimeType`, `isLockedDocument`.
 - [Integrity](files/integrity.md) — `fileChecksum`, `filesAreEqual`, `checksumLine`, `readChecksumLine`.
 
 ### Archives — [`archive/`](archive/)
 
-- [Overview](archive/README.md) — the `oihana\files\archive\tar` and `oihana\files\archive\zip` (ZipArchive) namespaces.
+- [Overview](archive/README.md) — the `oihana\files\archive\tar` and `oihana\files\archive\zip` (ZipArchive) namespaces, and `isOpaqueArchive`, which tells whether an archive received may escape an antivirus.
 - [How a tar gets built, and extracted](archive/tar-engine.md) — the system GNU tar where there is one, `PharData` otherwise, on writing as on extraction; why only GNU tar, and how to ask which engine is in place.
 - [Creating a tar](archive/tar.md) — `tar`, `tarDirectory`, `tarFileInfo`, compression `gz`/`bz2`/none, `tarIsCompressed`, `tarExcludesPath`, `tarCopyScript`, `tarCopyOutcome`, `tarCopyMovedLine`.
 - [Extracting a tar](archive/untar.md) — `untar`, `validateTarStructure`, `assertTar`, `hasTarExtension`, `hasTarMimeType`.

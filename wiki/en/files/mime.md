@@ -1,9 +1,10 @@
 # MIME and validation
 
-Eight functions to detect, compare and validate MIME types of files.
+Nine functions to detect, compare and validate MIME types of files.
 
 - [`getMimeType`](#getmimetype) — detection primitive: returns a file's raw MIME or `null` (**never throws**).
 - [`isTextFile`](#istextfile) — tells whether the content of a file is text, whatever its format (**returns a `bool`**).
+- [`isLockedDocument`](#islockeddocument) — tells whether an office document opens with a password (**returns a `bool`**).
 - [`getSoundMimeType`](#getsoundmimetype) — recognizes a sound in an MP4 or a WebM without pictures (**returns a type or `null`**).
 - [`normalizeMimeType`](#normalizemimetype) — brings a type name back to the reference name of its format (`audio/x-wav` → `audio/wav`).
 - [`validateMimeType`](#validatemimetype) — checks that a file's MIME is in an allowed list (**throws** otherwise).
@@ -70,6 +71,34 @@ Good to know:
 - an empty file has no encoding: the answer is `false`;
 - only the start of the file is read (64 KiB, measured with PHP 8.4). A text followed by binary bytes further on is
   still told a text.
+
+---
+
+## `isLockedDocument`
+
+```php
+isLockedDocument( string $file ) : bool
+```
+
+Tells whether an office document asks for a **password** to open. No program can then read its content, and an antivirus
+may call it clean without having looked into it.
+
+```php
+use function oihana\files\isLockedDocument;
+
+isLockedDocument( '/uploads/prices.xlsx' ) ; // true  — it opens with a password
+isLockedDocument( '/uploads/letter.docx' ) ; // false
+isLockedDocument( '/uploads/missing'     ) ; // false
+```
+
+The function knows the Word, Excel and PowerPoint documents, recent and older, and the OpenDocument ones.
+
+Good to know:
+
+- a PDF or an archive with a password gives `false`. For an archive, use
+  [`isOpaqueArchive`](../archive/README.md#isopaquearchive);
+- an older Office document (`.doc`, `.xls`, `.ppt`) is read whole, in memory;
+- the function never throws: a missing or unreadable file gives `false`.
 
 ---
 
@@ -395,6 +424,7 @@ understands wildcards and returns a boolean — the caller chooses its error.
 |----------------------|---------------------|-----------|---------------------|---|
 | `getMimeType`        | `finfo_*` | No | No | Never (`?string`) |
 | `isTextFile`         | — (the encoding, by `finfo_*`) | No | No | Never (`bool`) |
+| `isLockedDocument`   | — (the structure of the document) | No | No | Never (`bool`) |
 | `getSoundMimeType`   | `getMimeType`, then the tracks | No | No | Never (`?string`) |
 | `normalizeMimeType`  | — (a type name) | No | Alias → reference name | Never (`string`) |
 | `validateMimeType`   | `mime_content_type`, then `getSoundMimeType` | Yes (mandatory, normalized names) | No | If not in list |

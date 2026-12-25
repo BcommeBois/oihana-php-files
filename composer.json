@@ -34,6 +34,7 @@
             "oihana\\options\\": "src/oihana/options"
         },
         "files": [
+            "src/oihana/files/archive/isOpaqueArchive.php",
             "src/oihana/files/archive/zip/assertZip.php",
             "src/oihana/files/archive/zip/hasZipExtension.php",
             "src/oihana/files/archive/zip/hasZipMimeType.php",
@@ -168,6 +169,7 @@
             "src/oihana/files/hasFiles.php",
             "src/oihana/files/hasMimeType.php",
             "src/oihana/files/isLinux.php",
+            "src/oihana/files/isLockedDocument.php",
             "src/oihana/files/isSymlink.php",
             "src/oihana/files/isMac.php",
             "src/oihana/files/isOtherOS.php",
