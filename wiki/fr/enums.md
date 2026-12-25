@@ -10,7 +10,7 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype), [`TrackType`](#tracktype) |
 | **Extensions de fichier** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`SvgThreat`](#svgthreat), [`FileSizeUnit`](#filesizeunit) |
 | **Options (clés de tableaux)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / énumérations métier** | [`FindMode`](#findmode) |
 | **Résultats structurés (clés)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
@@ -204,6 +204,12 @@ l'image découpée autour du centre). Utilisé par [`fitImage`](images/README.md
 **4 blocs de données** qu'une image peut porter à côté de ses pixels, nommés comme Imagick les nomme — `exif`
 (l'appareil, la date, souvent la position), `icc` (le profil de couleur), `iptc` (légende, auteur), `xmp` (données
 étendues, qui peuvent répéter la position). Utilisé par [`stripImageMetadata`](images/README.md#stripimagemetadata).
+
+### `SvgThreat`
+
+**8 raisons** de refuser un SVG — `doctype`, `event`, `externalReference`, `foreignContent`, `processingInstruction`,
+`script`, `scriptAddress`, `unreadable`. Rendues par [`getSvgThreats`](images/README.md#getsvgthreats), qui décrit
+chacune.
 
 ### `ExifDirectory`, `ExifTag`, `ExifType`, `IptcTag`, `CompassPoint`
 

@@ -76,6 +76,7 @@
             "src/oihana/files/images/fitImage.php",
             "src/oihana/files/images/getImageDimensions.php",
             "src/oihana/files/images/getImageMimeType.php",
+            "src/oihana/files/images/getSvgThreats.php",
             "src/oihana/files/images/imageHasAlpha.php",
             "src/oihana/files/images/orientImage.php",
             "src/oihana/files/images/readExifProfile.php",
@@ -197,7 +198,9 @@
     },
     "require": {
         "php": ">=8.4",
+        "ext-dom": "*",
         "ext-fileinfo": "*",
+        "ext-libxml": "*",
         "ext-openssl": "*",
         "ext-zip": "*",
         "oihana/php-core": "dev-main",

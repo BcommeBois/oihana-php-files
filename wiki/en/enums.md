@@ -10,7 +10,7 @@
 |---|---|
 | **MIME types** | [`FileMimeType`](#filemimetype), [`MimeTypeAlias`](#mimetypealias), [`ImageMimeType`](#imagemimetype), [`AudioMimeType`](#audiomimetype), [`VideoMimeType`](#videomimetype), [`TrackType`](#tracktype) |
 | **File extensions** | [`FileExtension`](#fileextension), [`TarExtension`](#tarextension) |
-| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`FileSizeUnit`](#filesizeunit) |
+| **Formats & compression** | [`CompressionType`](#compressiontype), [`ImageFormat`](#imageformat), [`ImageColor`](#imagecolor), [`ImageFit`](#imagefit), [`ImageProfile`](#imageprofile), [`SvgThreat`](#svgthreat), [`FileSizeUnit`](#filesizeunit) |
 | **Options (array keys)** | [`FindFilesOption`](#findfilesoption), [`FindFileOption`](#findfileoption), [`MakeFileOption`](#makefileoption), [`MakeDirectoryOption`](#makedirectoryoption), [`RecursiveFilePathsOption`](#recursivefilepathsoption), [`TarOption`](#taroption), [`WriteImageOption`](#writeimageoption), [`ZipOption`](#zipoption) |
 | **Modes / domain enums** | [`FindMode`](#findmode) |
 | **Structured results (keys)** | [`OwnershipInfo`](#ownershipinfo), [`TarInfo`](#tarinfo), [`ZipInfo`](#zipinfo) |
@@ -204,6 +204,12 @@ image cut around its center). Used by [`fitImage`](images/README.md#fitimage) an
 **4 blocks of data** an image can carry beside its pixels, named as Imagick names them — `exif` (the camera, the
 date, often the position), `icc` (the color profile), `iptc` (caption, author), `xmp` (extended data, which can
 repeat the position). Used by [`stripImageMetadata`](images/README.md#stripimagemetadata).
+
+### `SvgThreat`
+
+**8 reasons** to refuse a SVG — `doctype`, `event`, `externalReference`, `foreignContent`, `processingInstruction`,
+`script`, `scriptAddress`, `unreadable`. Returned by [`getSvgThreats`](images/README.md#getsvgthreats), which describes
+each.
 
 ### `ExifDirectory`, `ExifTag`, `ExifType`, `IptcTag`, `CompassPoint`
 

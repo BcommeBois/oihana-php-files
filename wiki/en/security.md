@@ -32,6 +32,7 @@ This section describes the **threat model** the library was designed against, an
 | **Decompression bombs** (tar bomb) — opt-in | `archive/tar/` | `TarOption::MAX_EXTRACTED_SIZE`: pre-scan + abort before any write if exceeded |
 | **OOM via oversized file** (direct reads) — opt-in | `files/` | `$maxBytes` on `getFileLines`, `requireAndMergeArrays`: size check before any read; `$maxInputBytes` on the `OpenSSLFileEncryption` constructor |
 | **OOM, then silent OOM-kill, while encrypting** | `openssl/` | Since 1.5.0 V3 works **block by block** in both directions; reading legacy V1/V2, which cannot, **refuses with an explanation** when the file exceeds the memory budget |
+| **SVG that carries code** (script, event, `javascript:` address, code hidden in an entity) or loads an outside resource | `images/` | [`getSvgThreats`](images/README.md#getsvgthreats) reads the file as a browser does and returns each reason to refuse it; the file is not changed |
 
 ### ❌ **Not** covered threats
 
@@ -46,6 +47,7 @@ This section describes the **threat model** the library was designed against, an
 | **Decompression bombs** by default | Without `TarOption::MAX_EXTRACTED_SIZE`, no cap — opt-in left to the caller | Always set `TarOption::MAX_EXTRACTED_SIZE` for untrusted archives (cf. [tips](tips.md#tar-decompression-bombs)) |
 | **ReDoS** on user-supplied regex patterns | PHP `preg_match` has no timeout | Never accept regex from direct user input; validate patterns upstream |
 | **Archive an antivirus calls clean without having opened it** | The library looks for no virus | Hold what [`isOpaqueArchive`](archive/README.md#isopaquearchive) and [`isLockedDocument`](files/mime.md#islockeddocument) tell, even when the antivirus says "clean" |
+| **SVG that is only heavy to draw** (filters by the thousand, references in cascade) | `getSvgThreats` looks for code, not for the cost of the drawing | Limit the weight of the file; show it in an `<img>` |
 | **Polyglot files** (valid as both PDF and image) | `mime_content_type` reads first bytes | Combine MIME detection + extension + business validation |
 
 ## User best practices

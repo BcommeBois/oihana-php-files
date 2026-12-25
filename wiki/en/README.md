@@ -92,7 +92,7 @@ For full details (options, enums, exception handling, contracts), see the table 
 
 ### Images — [`images/`](images/)
 
-- [Overview](images/README.md) — `getImageDimensions` (width and height upright, without decoding), `orientImage`, `fitImage` / `fitDimensions` (fit into a box, never larger), `imageHasAlpha`, `stripImageMetadata`, `writeImage`: turn an image upright, remove its hidden data (position, camera) while keeping its color profile, write it as WebP to the disk without ever leaving a half-written file (`imagick` extension).
+- [Overview](images/README.md) — `getImageDimensions` (width and height upright, without decoding), `orientImage`, `fitImage` / `fitDimensions` (fit into a box, never larger), `imageHasAlpha`, `getSvgThreats` (what makes a SVG unsafe, `dom` and `libxml` extensions), `stripImageMetadata`, `writeImage`: turn an image upright, remove its hidden data (position, camera) while keeping its color profile, write it as WebP to the disk without ever leaving a half-written file (`imagick` extension).
 
 ### Storage — [`storage/`](storage/)
 

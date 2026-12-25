@@ -6,7 +6,8 @@ are left to the caller; `fitDimensions` tells the size of a copy without the ima
 choose its format. A fourth, `getImageDimensions`, measures a file before any decoding; `readImageData` reads what the photo tells of itself — position, date, camera, author, caption ([below](#the-data-of-the-photo)). The fifth function of the folder, `getImageMimeType`, is described in [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 They need the **`imagick`** extension, declared under `suggest` in `composer.json`: an application that does
-> not touch images does not have to install it.
+> not touch images does not have to install it. [`getSvgThreats`](#getsvgthreats) is the exception: a SVG is a text,
+> which it reads with the `dom` and `libxml` extensions.
 
 | Function | Role |
 |---|---|
@@ -15,6 +16,7 @@ choose its format. A fourth, `getImageDimensions`, measures a file before any de
 | [`fitImage`](#fitimage) | fits the image into a box: whole (`contain`) or filling it (`cover`), never made larger |
 | [`fitDimensions`](#fitdimensions) | the size of a fitted image, computed without the image |
 | [`imageHasAlpha`](#imagehasalpha) | tells whether the image has transparency |
+| [`getSvgThreats`](#getsvgthreats) | tells what makes a SVG unsafe: the code it carries, what it loads from elsewhere |
 | [`stripImageMetadata`](#stripimagemetadata) | removes the hidden data (position, camera, date), keeps the color profile |
 | [`writeImage`](#writeimage) | writes the image in a format and a quality, never leaving a half-written file |
 | [`readImageData`](#readimagedata) | reads the position, the date of the shot, the camera, the author, the caption and the keywords |
@@ -227,6 +229,71 @@ getImageDimensions( '/tmp/notes.txt' ) ; // null : not an image
 |---|---|
 | missing or unreadable file | `FileException` |
 | file Imagick does not read as an image | `null` |
+
+---
+
+## `getSvgThreats`
+
+```php
+getSvgThreats( string $file ) : array
+```
+
+Tells **what makes a SVG unsafe**: the code it carries, and what it loads from elsewhere. A SVG is a text a browser
+may run. In an `<img>` it runs nothing; opened alone in a tab, or written into a page, it runs its script.
+
+The function reads the file **as a browser does**, with a XML parser: a script written in UTF-16, a `javascript:`
+spelt with character references (`&#106;avascript:`) and a code hidden in an entity are all seen. It returns the list
+of the reasons found, each once, in alphabetical order — values of [`SvgThreat`](../enums.md#svgthreat). An empty
+list: the SVG only draws.
+
+```php
+use oihana\files\enums\SvgThreat ;
+
+use function oihana\files\images\getSvgThreats ;
+
+getSvgThreats( '/var/uploads/arrow.svg'   ) ; // [] : shapes and colours
+getSvgThreats( '/var/uploads/trapped.svg' ) ; // [ 'event' , 'externalReference' ]
+getSvgThreats( '/var/uploads/photo.png'   ) ; // [ 'unreadable' ]
+
+if ( getSvgThreats( $upload ) !== [] )
+{
+    // refuse the file, and say why
+}
+```
+
+| Reason | What is reported | Example |
+|---|---|---|
+| `unreadable` | the file is missing, is not well-formed XML, or its root is not the `svg` of SVG. Nothing else is looked for | a tag left open, a `<svg>` without its namespace, a compressed SVG |
+| `doctype` | a `DOCTYPE` that declares something | `<!DOCTYPE svg [ <!ENTITY … > ]>` |
+| `processingInstruction` | a processing instruction | `<?xml-stylesheet href="…"?>` |
+| `script` | an element `script`, `handler` or `listener`, in any namespace | `<script>`, `<h:script>` |
+| `event` | an attribute whose name starts with `on` | `onload`, `onclick`, `onbegin` |
+| `foreignContent` | `foreignObject`, any element of HTML, `iframe`, `embed`, `object`, `audio`, `video` | `<foreignObject><p>…</p></foreignObject>` |
+| `scriptAddress` | `javascript:`, `vbscript:` or a page in a `data:`, in an attribute or a style; an animation that changes `href` or an event | `href="javascript:…"`, `<set attributeName="href" …>` |
+| `externalReference` | an address that leaves the file, in `href`, `src`, `xml:base`, `url(…)`, `image-set(…)` or `@import` | `<image href="https://example.org/a.png"/>`, `fill="url(a.svg#g)"` |
+
+What gives **no reason to refuse**:
+
+- shapes, colours, gradients, masks, filters, transforms;
+- an address that stays in the file: `<use href="#arrow"/>`, `fill="url(#gradient)"`;
+- a style sheet and a `style` attribute without an outside address;
+- an animation that touches neither an address nor an event;
+- a picture of pixels written in the `href` of an `image` or of a `feImage`: `data:image/png;base64,…` (PNG, JPEG,
+  GIF, WebP);
+- the `DOCTYPE` line a drawing program writes, as long as it declares nothing;
+- the notes of a drawing program, in their own namespace (`inkscape:`, `sodipodi:`, `rdf:`).
+
+> ⚠️ It is a **refusal**, not a cleaning: the file is never changed. The function does not tell a SVG that is only
+> **heavy to draw** (filters by the thousand, references in cascade): limiting its weight is left to the caller. A
+> diagram whose texts are HTML (`foreignObject`) is reported, even without a script.
+
+> 💡 It needs the **`dom`** and **`libxml`** extensions, required by `composer.json`, and not `imagick`. The file is
+> read whole, in memory: a caller who does not trust its weight checks it first. No address is opened, no other file
+> is read, and the function never throws.
+
+To serve a SVG received from a stranger, keep a second barrier too: the header
+`Content-Security-Policy: default-src 'none'`, which keeps a script from running when the file is opened alone, and
+`X-Content-Type-Options: nosniff`.
 
 ---
 

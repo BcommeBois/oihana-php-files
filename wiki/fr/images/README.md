@@ -6,7 +6,8 @@ et choisir la taille restent à l'appelant ; `fitDimensions` annonce la taille d
 `imageHasAlpha` aide à choisir son format. Une quatrième, `getImageDimensions`, mesure un fichier avant tout décodage ; `readImageData` lit ce que la photo dit d'elle-même — position, date, appareil, auteur, légende ([plus bas](#les-données-de-la-photo)). La cinquième fonction du dossier, `getImageMimeType`, est décrite dans [mime.md](../files/mime.md#getimagemimetype).
 
 > 💡 Elles demandent l'extension **`imagick`**, déclarée en `suggest` dans `composer.json` : une application qui
-> ne touche pas aux images n'a pas à l'installer.
+> ne touche pas aux images n'a pas à l'installer. [`getSvgThreats`](#getsvgthreats) fait exception : un SVG est un
+> texte, qu'elle lit avec les extensions `dom` et `libxml`.
 
 | Fonction | Rôle |
 |---|---|
@@ -15,6 +16,7 @@ et choisir la taille restent à l'appelant ; `fitDimensions` annonce la taille d
 | [`fitImage`](#fitimage) | ajuste l'image dans un cadre : entière (`contain`) ou en le remplissant (`cover`), jamais agrandie |
 | [`fitDimensions`](#fitdimensions) | la taille d'une image ajustée, calculée sans l'image |
 | [`imageHasAlpha`](#imagehasalpha) | dit si l'image a de la transparence |
+| [`getSvgThreats`](#getsvgthreats) | dit ce qui rend un SVG dangereux : le code qu'il porte, ce qu'il charge d'ailleurs |
 | [`stripImageMetadata`](#stripimagemetadata) | retire les données cachées (position, appareil, date), garde le profil de couleur |
 | [`writeImage`](#writeimage) | écrit l'image dans un format et une qualité, sans jamais laisser un fichier à moitié écrit |
 | [`readImageData`](#readimagedata) | lit la position, la date de prise de vue, l'appareil, l'auteur, la légende et les mots-clés |
@@ -226,6 +228,72 @@ getImageDimensions( '/tmp/notes.txt' ) ; // null : pas une image
 |---|---|
 | fichier absent ou illisible | `FileException` |
 | fichier qu'Imagick ne lit pas comme une image | `null` |
+
+---
+
+## `getSvgThreats`
+
+```php
+getSvgThreats( string $file ) : array
+```
+
+Dit **ce qui rend un SVG dangereux** : le code qu'il porte, et ce qu'il charge d'ailleurs. Un SVG est un texte qu'un
+navigateur peut exécuter. Dans une balise `<img>` il n'exécute rien ; ouvert seul dans un onglet, ou écrit dans une
+page, il exécute son script.
+
+La fonction lit le fichier **comme un navigateur le lit**, avec un lecteur XML : un script écrit en UTF-16, un
+`javascript:` épelé avec des références de caractères (`&#106;avascript:`) et un code caché dans une entité sont vus.
+Elle rend la liste des raisons trouvées, chacune une fois, dans l'ordre alphabétique — des valeurs de
+[`SvgThreat`](../enums.md#svgthreat). Une liste vide : le SVG ne fait que dessiner.
+
+```php
+use oihana\files\enums\SvgThreat ;
+
+use function oihana\files\images\getSvgThreats ;
+
+getSvgThreats( '/var/uploads/arrow.svg'   ) ; // [] : des formes et des couleurs
+getSvgThreats( '/var/uploads/trapped.svg' ) ; // [ 'event' , 'externalReference' ]
+getSvgThreats( '/var/uploads/photo.png'   ) ; // [ 'unreadable' ]
+
+if ( getSvgThreats( $upload ) !== [] )
+{
+    // refuser le fichier, et dire pourquoi
+}
+```
+
+| Raison | Ce qui est signalé | Exemple |
+|---|---|---|
+| `unreadable` | le fichier manque, n'est pas un XML bien formé, ou sa racine n'est pas le `svg` du SVG. Rien d'autre n'est cherché | une balise non fermée, un `<svg>` sans son espace de noms, un SVG compressé |
+| `doctype` | un `DOCTYPE` qui déclare quelque chose | `<!DOCTYPE svg [ <!ENTITY … > ]>` |
+| `processingInstruction` | une instruction de traitement | `<?xml-stylesheet href="…"?>` |
+| `script` | un élément `script`, `handler` ou `listener`, dans n'importe quel espace de noms | `<script>`, `<h:script>` |
+| `event` | un attribut dont le nom commence par `on` | `onload`, `onclick`, `onbegin` |
+| `foreignContent` | `foreignObject`, tout élément de HTML, `iframe`, `embed`, `object`, `audio`, `video` | `<foreignObject><p>…</p></foreignObject>` |
+| `scriptAddress` | `javascript:`, `vbscript:` ou une page dans un `data:`, dans un attribut ou un style ; une animation qui change `href` ou un événement | `href="javascript:…"`, `<set attributeName="href" …>` |
+| `externalReference` | une adresse qui sort du fichier, dans `href`, `src`, `xml:base`, `url(…)`, `image-set(…)` ou `@import` | `<image href="https://example.org/a.png"/>`, `fill="url(a.svg#g)"` |
+
+Ce qui reste **sans raison de refus** :
+
+- les formes, les couleurs, les dégradés, les masques, les filtres, les transformations ;
+- une adresse qui reste dans le fichier : `<use href="#arrow"/>`, `fill="url(#gradient)"` ;
+- une feuille de style et un attribut `style` sans adresse extérieure ;
+- une animation qui ne touche ni à une adresse ni à un événement ;
+- une image de pixels écrite dans le `href` d'un `image` ou d'un `feImage` : `data:image/png;base64,…` (PNG, JPEG,
+  GIF, WebP) ;
+- la ligne `DOCTYPE` qu'écrit un logiciel de dessin, tant qu'elle ne déclare rien ;
+- les notes d'un logiciel de dessin, dans leur propre espace de noms (`inkscape:`, `sodipodi:`, `rdf:`).
+
+> ⚠️ C'est un **refus**, pas un nettoyage : le fichier n'est jamais modifié. La fonction ne dit pas qu'un SVG est
+> seulement **lourd à dessiner** (des filtres par milliers, des renvois en cascade) : limiter son poids reste à
+> l'appelant. Un schéma dont les textes sont du HTML (`foreignObject`) est signalé, même sans script.
+
+> 💡 Elle demande les extensions **`dom`** et **`libxml`**, exigées par `composer.json`, et pas `imagick`. Le fichier
+> est lu en entier, en mémoire : l'appelant qui ne fait pas confiance à son poids le contrôle d'abord. Aucune adresse
+> n'est ouverte, aucun autre fichier n'est lu, et la fonction ne lève jamais d'exception.
+
+Pour servir un SVG reçu d'un inconnu, garder aussi une seconde barrière : l'en-tête
+`Content-Security-Policy: default-src 'none'`, qui empêche un script de tourner si le fichier est ouvert seul, et
+`X-Content-Type-Options: nosniff`.
 
 ---
 

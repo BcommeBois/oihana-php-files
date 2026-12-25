@@ -32,6 +32,7 @@ Cette section décrit le **modèle de menace** auquel la library a été conçue
 | **Decompression bombs** (tar bomb) — opt-in | `archive/tar/` | `TarOption::MAX_EXTRACTED_SIZE` : pré-scan + abandon avant écriture si dépassement |
 | **OOM via fichier volumineux** (lectures directes) — opt-in | `files/` | `$maxBytes` sur `getFileLines`, `requireAndMergeArrays` : check de taille avant lecture ; `$maxInputBytes` sur le constructeur `OpenSSLFileEncryption` |
 | **OOM, puis OOM-kill silencieux, au chiffrement** | `openssl/` | Depuis la 1.5.0 le V3 travaille **par blocs** dans les deux sens ; la lecture des legacy V1/V2, qui ne peut pas l'être, **refuse en expliquant** quand le fichier dépasse le budget mémoire |
+| **SVG qui porte du code** (script, événement, adresse `javascript:`, code caché dans une entité) ou qui charge une ressource extérieure | `images/` | [`getSvgThreats`](images/README.md#getsvgthreats) lit le fichier comme un navigateur et rend chaque raison de le refuser ; le fichier n'est pas modifié |
 
 ### ❌ Menaces **non** couvertes
 
@@ -46,6 +47,7 @@ Cette section décrit le **modèle de menace** auquel la library a été conçue
 | **Decompression bombs** par défaut | Sans `TarOption::MAX_EXTRACTED_SIZE`, aucune limite — opt-in laissé au caller | Toujours définir `TarOption::MAX_EXTRACTED_SIZE` pour les archives non fiables (cf. [tips](tips.md#bombes-de-décompression-tar)) |
 | **ReDoS** sur patterns regex utilisateur | `preg_match` PHP sans timeout | Ne jamais accepter de regex depuis input user direct ; valider les patterns en amont |
 | **Archive qu'un antivirus déclare saine sans l'avoir ouverte** | La bibliothèque n'analyse aucun virus | Retenir ce que [`isOpaqueArchive`](archive/README.md#isopaquearchive) et [`isLockedDocument`](files/mime.md#islockeddocument) signalent, même quand l'antivirus dit « sain » |
+| **SVG seulement lourd à dessiner** (filtres par milliers, renvois en cascade) | `getSvgThreats` cherche du code, pas le coût du dessin | Limiter le poids du fichier ; l'afficher dans une balise `<img>` |
 | **Polyglot files** (fichier valide comme PDF et image) | `mime_content_type` lit les premiers octets | Combiner détection MIME + extension + validation métier |
 
 ## Bonnes pratiques utilisateur
