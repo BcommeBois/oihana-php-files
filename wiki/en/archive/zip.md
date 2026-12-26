@@ -270,6 +270,7 @@ foreach ( $zip->chunks() as $chunk )
 - **Each content is read twice**: for its checksum, which the format places before it, then to be given.
 - **A name that would leave the extraction directory is refused** (`InvalidArgumentException`): absolute, with `..`, a backslash or a control character, or not in UTF-8. A name is used once.
 - **A content that has not the size said, or that changes between the two readings, stops the archive** with a `FileException`. What was already given is then no archive: a response cut short is better than a wrong file.
+- **To keep it in a file**: [`writeFileAtomic( $file , $zip->chunks() )`](../files/creation.md#writefileatomic) writes it piece by piece, without loading it in memory.
 - **No ZIP64**: 4 GB and 65,534 entries at most. Beyond, adding is refused.
 - The date of an entry is kept as it is written, without a timezone, to two seconds, from 1980 on.
 

@@ -16,7 +16,8 @@ use oihana\files\exceptions\FileException ;
  * A zip archive made while it is read : given piece by piece, never written on the disk nor held in memory.
  *
  * Where {@see zip()} writes the whole archive in a file, this one is sent as it is made : a response of many files
- * starts at once, and leaves nothing to remove when the reader goes away.
+ * starts at once, and leaves nothing to remove when the reader goes away. Its pieces are written in a file by
+ * {@see \oihana\files\writeFileAtomic()}, whatever the size of the contents.
  *
  * - An entry has the name given, whatever the name of its file : the content comes from a closure that opens it, so from
  *   a file, a {@see \oihana\files\storage\Storage}, or any stream.

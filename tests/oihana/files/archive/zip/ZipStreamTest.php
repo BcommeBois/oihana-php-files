@@ -18,6 +18,7 @@ use function oihana\files\archive\zip\assertZip ;
 use function oihana\files\archive\zip\unzip ;
 use function oihana\files\archive\zip\validateZipStructure ;
 use function oihana\files\deleteDirectory ;
+use function oihana\files\writeFileAtomic ;
 
 /**
  * Tests of {@see ZipStream} : an archive made while it is read, opened here by the zip extension.
@@ -111,6 +112,21 @@ final class ZipStreamTest extends TestCase
         $this->assertSame( 'content' , file_get_contents( $output . '/a/b.txt' ) ) ;
         $this->assertDirectoryExists( $output . '/c' ) ;
         $this->assertSame( 0600 , fileperms( $output . '/a/b.txt' ) & 0600 , 'its owner reads and writes it' ) ;
+    }
+
+    public function testItIsWrittenInAFilePieceByPiece() :void
+    {
+        $file   = $this->directory . '/written.zip' ;
+        $output = $this->directory . '/written' ;
+        $zip    = new ZipStream( 4 )->addFile( 'a/b.txt' , self::text( 'the content' ) , 11 ) ;
+
+        writeFileAtomic( $file , $zip->chunks() , 0600 ) ;
+
+        $this->assertSame( $zip->size() , filesize( $file ) ) ;
+
+        unzip( $file , $output ) ;
+
+        $this->assertStringEqualsFile( $output . '/a/b.txt' , 'the content' ) ;
     }
 
     public function testTheSizeIsKnownBeforeTheFirstByte() :void

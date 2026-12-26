@@ -107,19 +107,21 @@ makeFile( '/var/log/app.log' , $line , [
 
 ```php
 writeFileAtomic(
-    string $file ,
-    string $content ,
-    int    $permissions = 0644
+    string          $file ,
+    string|iterable $content ,
+    int             $permissions = 0644
 ) : string
 ```
 
 Writes a file **atomically**: the content is first written to a temporary file located in the **same directory** as the target (so the final `rename()` stays on the same filesystem and is therefore atomic), then renamed over the destination. A concurrent reader **always** sees either the previous file or the fully-written new one — **never** a truncated file.
 
-This addresses the non-atomicity caveat noted in the [copying guide](copying.md). The parent directory is created on demand; on failure, the temporary file is cleaned up.
+This addresses the non-atomicity caveat noted in the [copying guide](copying.md). The parent directory is created on demand; on failure, the temporary file is removed.
+
+**A content larger than the memory** is given in pieces: a list of texts, or a generator. They are written one after the other. If the generator stops on an exception, the previous file stays intact and the exception is thrown again. While it is written, only the owner of the temporary file can read it.
 
 | Case | Exception |
 |---|---|
-| Temporary write failure | `FileException` |
+| Temporary write failure, or incomplete write (full disk) | `FileException` |
 | `chmod` / `rename` failure | `FileException` |
 | Parent directory not creatable | `DirectoryException` |
 
@@ -130,6 +132,9 @@ writeFileAtomic( '/etc/myapp/config.json' , $json ) ;
 // readers never observe a truncated config.json
 
 writeFileAtomic( '/etc/myapp/secret.key' , $key , 0600 ) ;
+
+writeFileAtomic( '/backups/photos.zip' , $zip->chunks() , 0600 ) ;
+// a ZipStream archive, written piece by piece
 ```
 
 > 💡 Difference from [`makeFile`](#makefile): `makeFile` writes directly (append, lock, owner/group, rich options) but **not atomically**; `writeFileAtomic` guarantees no partial state is ever visible — ideal for config files read concurrently.

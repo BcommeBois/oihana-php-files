@@ -107,19 +107,21 @@ makeFile( '/var/log/app.log' , $line , [
 
 ```php
 writeFileAtomic(
-    string $file ,
-    string $content ,
-    int    $permissions = 0644
+    string          $file ,
+    string|iterable $content ,
+    int             $permissions = 0644
 ) : string
 ```
 
 Écrit un fichier de façon **atomique** : le contenu est d'abord écrit dans un fichier temporaire situé **dans le même dossier** que la cible (pour que le `rename()` final reste sur le même système de fichiers, donc atomique), puis renommé par-dessus la destination. Un lecteur concurrent voit **toujours** soit l'ancien fichier, soit le nouveau entièrement écrit — **jamais** un fichier tronqué.
 
-C'est la réponse à la limite de non-atomicité signalée dans le [guide de copie](copying.md). Le dossier parent est créé à la demande ; en cas d'échec, le fichier temporaire est nettoyé.
+C'est la réponse à la limite de non-atomicité signalée dans le [guide de copie](copying.md). Le dossier parent est créé à la demande ; en cas d'échec, le fichier temporaire est effacé.
+
+**Un contenu plus grand que la mémoire** se donne par morceaux : une liste de textes, ou un générateur. Ils sont écrits l'un après l'autre. Si le générateur s'arrête sur une exception, l'ancien fichier reste intact et l'exception est relancée. Pendant l'écriture, seul le propriétaire du fichier temporaire peut le lire.
 
 | Cas | Exception |
 |---|---|
-| Échec d'écriture du temporaire | `FileException` |
+| Échec d'écriture du temporaire, ou écriture incomplète (disque plein) | `FileException` |
 | Échec du `chmod` / `rename` | `FileException` |
 | Dossier parent non créable | `DirectoryException` |
 
@@ -130,6 +132,9 @@ writeFileAtomic( '/etc/myapp/config.json' , $json ) ;
 // les lecteurs n'observent jamais un config.json tronqué
 
 writeFileAtomic( '/etc/myapp/secret.key' , $key , 0600 ) ;
+
+writeFileAtomic( '/backups/photos.zip' , $zip->chunks() , 0600 ) ;
+// une archive ZipStream, écrite morceau par morceau
 ```
 
 > 💡 Différence avec [`makeFile`](#makefile) : `makeFile` écrit directement (append, lock, owner/group, options riches) mais **non atomiquement** ; `writeFileAtomic` garantit qu'aucun état partiel n'est visible — idéal pour les fichiers de config lus en concurrence.

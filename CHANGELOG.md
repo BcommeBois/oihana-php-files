@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+- `writeFileAtomic()` takes the pieces of a content — a list of texts, or a generator — as well as a text: a content larger
+  than the memory, as a `ZipStream`, is written one piece after the other. When the pieces stop on an exception, the
+  previous file stays as it was. While it is written, the temporary file is read by its owner only. Wiki:
+  `files/creation.md`, `archive/zip.md`.
 - `getSvgDimensions()`, in `oihana\files\images`: the width and the height of a SVG, as its file tells them — the attributes
   `width` and `height` of its root when both are in pixels, else its `viewBox`. A SVG is drawn at any size: they give its
   shape, to keep it a place before it is shown. `null` when the file tells nothing. Wiki: `images/README.md`.
@@ -130,6 +134,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+- `writeFileAtomic()` left its temporary file behind when the disk was full: it is removed, as the PHPDoc says.
 - An RTF is known under the type `finfo` reports for it, `text/rtf`: `MimeTypeAlias` brings it back to
   `application/rtf`, the name of `FileMimeType::RTF`. `validateMimeType()` and `matchesMimeType()` refused every RTF
   against a list naming `application/rtf`, and `FileMimeType::getExtension( 'text/rtf' )` found no extension.
